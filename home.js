@@ -80,7 +80,7 @@ let waits = jget('baby-waits') || [];
 let famPending = [], famInvites = [];
 // 가족 수첩 서버에 보낼 로그인 확인표(카카오·네이버 로그인 서버가 서명함, 7일)
 const myTok = () => { const a = typeof Social !== 'undefined' && Social.account(); return a && a.tok && Date.now() - (a.tokAt || 0) < 6.5 * 86400000 ? a.tok : ''; };
-const famErr = s => s === 401 ? '초대가 끝났거나 가족 목록에서 빠졌어요.' : s === 404 ? '초대 링크가 끝났어요. 새 링크를 받아 주세요.' : s === 410 ? '이 초대 링크는 이미 다른 사람이 썼어요. 초대한 분께 새 링크를 받아 주세요.' : s === 'parent' ? '엄마·아빠는 부모님(보호자)만 쓸 수 있어요. 할머니, 이모, 삼촌처럼 다른 별명을 지어 주세요.' : s === 413 || s === 507 ? '가족 수첩 저장 공간이 가득 찼어요.' : '가족 수첩 서버와 연결하지 못했어요. 잠시 뒤 다시 해 주세요.';
+const famErr = s => s === 401 ? '초대가 끝났거나 가족 목록에서 빠졌어요.' : s === 404 ? '초대 링크가 끝났어요. 새 링크를 받아 주세요.' : s === 410 ? '이 초대 링크는 이미 다른 사람이 썼어요. 초대한 분께 새 링크를 받아 주세요.' : s === 'parent' ? '엄마·아빠는 부모님(보호자)만 쓸 수 있어요. 할머니, 이모, 삼촌처럼 다른 별명을 지어 주세요.' : s === 'members' ? '가족 수첩은 4명까지 함께 쓸 수 있어요. 초대한 분께 알려 주세요.' : s === 413 || s === 507 ? '가족 수첩 사진 공간(100MB)이 가득 찼어요.' : '가족 수첩 서버와 연결하지 못했어요. 잠시 뒤 다시 해 주세요.';
 async function famCall(h, path, opt = {}) {
   const headers = {}; if (h && h.token) headers.authorization = 'Bearer ' + h.token;
   if (opt.body && !(opt.body instanceof Blob)) headers['content-type'] = 'application/json';
@@ -89,7 +89,7 @@ async function famCall(h, path, opt = {}) {
   catch { throw Object.assign(new Error(famErr(0)), { status: 0 }); }
   if (opt.raw && r.ok) return r;
   const j = await r.json().catch(() => ({}));
-  if (!r.ok && !(r.status === 409 && opt.conflict)) throw Object.assign(new Error(famErr(j.error === 'parent' ? 'parent' : r.status)), { status: r.status, body: j });
+  if (!r.ok && !(r.status === 409 && opt.conflict)) throw Object.assign(new Error(famErr(j.error === 'parent' || j.error === 'members' ? j.error : r.status)), { status: r.status, body: j });
   return Object.assign(j, { status: r.status });
 }
 

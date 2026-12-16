@@ -6,7 +6,7 @@
    처음 한 번은 초대한 가족이 그 사람의 카카오 이름과 사진을 보고 승인해야 들어온다.
    승인된 사람은 카카오 계정(서버만 아는 값으로 바꾼 것)과 묶여서, 새 기기에서도 같은 계정으로 다시 들어온다. */
 const ROLES = ['owner', 'editor', 'viewer'], EDIT = ['owner', 'editor'];
-const CHUNK = 120000, MAX_STATE = 1500000, MAX_PHOTO = 1900000, MAX_BYTES = 400 * 1048576, MAX_MEMBERS = 30, MAX_NOTES = 20000, INVITE_DAYS = 3, WAIT_DAYS = 3, DAY = 86400000;
+const CHUNK = 120000, MAX_STATE = 1500000, MAX_PHOTO = 1900000, MAX_BYTES = 100 * 1048576, MAX_MEMBERS = 4, MAX_NOTES = 20000, INVITE_DAYS = 3, WAIT_DAYS = 3, DAY = 86400000;
 const VIEW_KEYS = ['v', 'kids', 'diary', 'photos', 'faces'];
 const enc = new TextEncoder();
 export const hex = u => Array.from(new Uint8Array(u), b => b.toString(16).padStart(2, '0')).join('');
@@ -158,7 +158,7 @@ export class HomeCore {
     if (i.used && i.used !== w.k) return [410, { error: 'used' }];
     if (!nickOk(nick)) return [400, { error: 'nick' }];
     if (i.role === 'viewer' && parentNick(nick)) return [400, { error: 'parent' }];
-    if ((await this.members()).length + (await this.pendings()).length >= MAX_MEMBERS) return [503, { error: 'full' }];
+    if ((await this.members()).length + (await this.pendings()).length >= MAX_MEMBERS) return [503, { error: 'members' }];
     const rid = w.k.slice(0, 16), ticket = rand(24), meta = await this.meta();
     const was = await this.s.get('pend:' + rid); // 같은 사람이 다시 열면 기다리던 것을 이어 간다
     await this.s.put('pend:' + rid, { rid, role: i.role, cat: i.cat || null, nick: nick.trim(), k: w.k, kname: w.kname, kimg: w.kimg, kp: w.kp, at: was ? was.at : this.now, t: await sha(ticket), by: i.by, inv: i.h, ok: Boolean(was && was.ok) });
