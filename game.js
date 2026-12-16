@@ -18,7 +18,7 @@ const DECO = {
   bush: ['덤불', 64, 40, '<circle cx="18" cy="24" r="16" fill="#5f9f45"/><circle cx="40" cy="20" r="19" fill="#6aa646"/><circle cx="52" cy="28" r="12" fill="#4f8a3f"/><circle cx="30" cy="12" r="3" fill="#f7a7c0"/><circle cx="46" cy="10" r="3" fill="#fff"/>'],
 };
 // 맵: 위쪽 GT까지 하늘, 그 아래는 모두 풀밭. y는 뒤 울타리에서 아래로 잰 거리(아래로 갈수록 앞에 보인다).
-const GT = 230, WH = 1150, WMIN = 1700;
+const GT = 230, WMIN = 850, HMIN = 575, STEP = [300, 200]; // 처음 맵 크기, 꾸미기에서 넓히고 줄이는 단위
 Object.assign(DECO, {
   path: ['돌길', 96, 30, '<ellipse cx="16" cy="16" rx="14" ry="8" fill="#c9c3b6"/><ellipse cx="48" cy="14" rx="15" ry="9" fill="#d6d0c4"/><ellipse cx="80" cy="17" rx="14" ry="8" fill="#c9c3b6"/><ellipse cx="46" cy="11" rx="7" ry="2.5" fill="#fff" opacity=".4"/>'],
   dirt: ['흙길', 120, 36, '<rect x="2" y="4" width="116" height="30" rx="15" fill="#d9bf8f"/><circle cx="24" cy="16" r="2" fill="#bfa173"/><circle cx="60" cy="24" r="2.5" fill="#bfa173"/><circle cx="92" cy="14" r="2" fill="#bfa173"/>'],
@@ -28,7 +28,7 @@ Object.assign(DECO, {
   grass: ['풀숲', 50, 28, '<path d="M6 28L10 8 14 28M16 28L22 2 26 28M28 28L33 10 36 28M38 28L44 6 46 28" fill="#5f9f45"/>'],
 });
 const GY = { plant: [-45], deco: [-60] };
-const maxY = () => WH - GT - 40;
+const maxY = () => gm.H - GT - 40;
 const posOf = id => gm.pos[id];
 const zOf = y => 10 + Math.round(y + 80);
 const FLAT = ['path', 'dirt', 'pond', 'grass']; // 바닥에 까는 것: 늘 맨 아래
@@ -51,23 +51,29 @@ function gameOpen() {
   addEventListener('keydown', gameKey); addEventListener('keyup', gameKey);
   requestAnimationFrame(gameLoop);
 }
-const gameWidth = () => { gm.W = Math.max(innerWidth, WMIN, ...Object.values(gm.pos).map(p => p.x + 200), ...gm.deco.map(d => d.x + 120)) + (gm.edit ? 300 : 0); const w = gm.el.querySelector('.gworld'); if (w) w.style.width = gm.W + 'px'; };
+const mapMin = () => [Math.max(innerWidth, ...Object.values(gm.pos).map(p => p.x + 90), ...gm.deco.map(d => d.x + DECO[d.t][1] / 2 + 10)), Math.max(innerHeight, ...Object.values(gm.pos).map(p => GT + p.y + 60), ...gm.deco.map(d => GT + d.y + 20))];
+const gameWidth = () => { const g = db.gmap || {}, [mw, mh] = mapMin(); gm.W = Math.max(mw, gm.mw || g.w || WMIN); gm.H = Math.max(mh, gm.mh || g.h || HMIN); const w = gm.el.querySelector('.gworld'); if (w) { w.style.width = gm.W + 'px'; w.style.height = gm.H + 'px'; } gm.cx = Math.min(gm.cx, Math.max(0, gm.W - innerWidth)); gm.cy = Math.min(gm.cy, Math.max(0, gm.H - innerHeight)); };
+// 꾸미기: 맵 넓히기/줄이기(놓인 것이 잘리지 않을 만큼만 줄어든다)
+const gameSize = d => { const [mw, mh] = mapMin(); gm.mw = Math.max(mw, gm.W + d * STEP[0]); gm.mh = Math.max(mh, gm.H + d * STEP[1]); gameWidth(); gm.cx = Math.max(0, Math.min(gm.W - innerWidth, gm.cx)); };
 function gameDraw() {
   const ps = gm.ids.map(kidOf).filter(Boolean);
   gm.el.className = 'game' + (gm.edit ? ' edit' : '');
   gm.el.innerHTML = `<div class="gsky"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
-    <div class="gworld" style="width:${gm.W}px;height:${WH}px"><div class="gfence"></div><div class="gground"></div>${ps.map(gcell).join('')}${gm.deco.map(dcell).join('')}<i class="bfly b1"></i><i class="bfly b2"></i><div class="ghero"><span class="gnick">${esc(myNick('plant') || myNick() || '나')}</span>${HERO}</div></div>
+    <div class="gworld" style="width:${gm.W}px;height:${gm.H}px"><div class="gfence"></div><div class="gground"></div>${ps.map(gcell).join('')}${gm.deco.map(dcell).join('')}<i class="bfly b1"></i><i class="bfly b2"></i><div class="ghero"><span class="gnick">${esc(myNick('plant') || myNick() || '나')}</span>${HERO}</div></div>
     <div class="ghud"><button type="button" class="gbtn" data-g="exit" aria-label="화단에서 나가기">${icon('left')}</button><span><b>${gm.edit ? '화단 꾸미기' : '우리 화단'}</b><em id="gsub"></em></span><button type="button" class="btn ${gm.edit ? 'main' : ''} gedit" data-g="edit">${gm.edit ? '완료' : '꾸미기'}</button></div>
-    ${gm.edit ? '' : `<div class="gjoy" aria-label="움직이기: 누른 채로 원하는 쪽으로 밀어요"><i></i></div>`}
-    <div class="gpanel ${gm.edit ? 'wide' : ''}" id="gpanel" aria-live="polite"></div><div class="gmini" aria-hidden="true"><i class="mv"></i>${gm.ids.map(id => `<i class="mp" data-m="${id}"></i>`).join('')}<i class="mh"></i></div>`;
+    <div class="gjoy" hidden><i></i></div>
+    <div class="gpanel ${gm.edit ? 'wide' : ''}" id="gpanel" aria-live="polite"></div>`;
   gm.near = undefined; gameSub(); if (gm.edit) gamePalette(); gm.t = performance.now();
 }
-const gamePalette = () => { $('#gpanel').innerHTML = `<span class="ghint">식물과 장식을 끌어서 옮겨요. 장식을 누르면 뺄 수 있어요.</span><div class="gpal">${Object.entries(DECO).map(([t, [n, w, h, svg]]) => `<button type="button" data-g="add" data-t="${t}" aria-label="${n} 놓기"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${svg}</svg><span>${n}</span></button>`).join('')}</div>`; };
-const wxOf = e => e.clientX + gm.cx;
+const gamePalette = () => { $('#gpanel').hidden = false; $('#gpanel').innerHTML = `<div class="gsize"><span>맵 크기</span><button type="button" data-g="size" data-d="-1">줄이기</button><button type="button" data-g="size" data-d="1">넓히기</button></div><div class="gpal">${Object.entries(DECO).map(([t, [n, w, h, svg]]) => `<button type="button" data-g="add" data-t="${t}" aria-label="${n} 놓기"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${svg}</svg><span>${n}</span></button>`).join('')}</div>`; };
 function gameDown(e) {
   if (!gm) return;
-  const j = e.target.closest('.gjoy'); // 조이스틱: 누른 채로 밀면 그쪽으로 걷는다(상하좌우)
-  if (j) { e.preventDefault(); const r = j.getBoundingClientRect(); gm.joy = { id: e.pointerId, cx: r.left + r.width / 2, cy: r.top + r.height / 2, el: j.firstElementChild, vx: 0, vy: 0 }; gm.tx = gm.ty = null; gameJoy(e); try { gm.el.setPointerCapture(e.pointerId); } catch (x) { } return; }
+  // 조이스틱: 화면을 누른 자리에 생기고, 누른 채로 미는 쪽으로 걷는다. 그냥 누르기만 하면 움직이지 않는다.
+  if (!gm.edit && !gm.joy && !e.target.closest('.ghud,.gpanel')) {
+    const j = gm.el.querySelector('.gjoy'); j.hidden = false; j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px';
+    gm.joy = { id: e.pointerId, cx: e.clientX, cy: e.clientY, el: j.firstElementChild, box: j, vx: 0, vy: 0 }; gm.tx = gm.ty = null;
+    try { gm.el.setPointerCapture(e.pointerId); } catch (x) { } return;
+  }
   if (!gm.edit || e.target.closest('.ghud,.gpanel,.gdel')) return;
   const it = e.target.closest('[data-gid],[data-did]');
   if (it) { const id = it.dataset.gid || it.dataset.did, o = it.dataset.gid ? gm.pos[id] : gm.deco.find(d => d.id === id); gm.drag = { it, id, plant: Boolean(it.dataset.gid), o, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, moved: false }; }
@@ -83,18 +89,18 @@ function gameMove(e) {
   if (gm && gm.joy && e.pointerId === gm.joy.id) return gameJoy(e);
   const g = gm && gm.drag; if (!g) return;
   const dx = e.clientX - g.sx, dy = e.clientY - g.sy; if (Math.abs(dx) + Math.abs(dy) > 5) g.moved = true;
-  if (g.pan) { gm.cx = Math.max(0, Math.min(gm.W - innerWidth, g.scx - dx)); gm.cy = Math.max(0, Math.min(WH - innerHeight, g.scy - dy)); return; }
+  if (g.pan) { gm.cx = Math.max(0, Math.min(gm.W - innerWidth, g.scx - dx)); gm.cy = Math.max(0, Math.min(gm.H - innerHeight, g.scy - dy)); return; }
   const y0 = (g.plant ? GY.plant : GY.deco)[0], y1 = maxY();
   g.o.x = Math.max(40, Math.round(g.ox + dx)); g.o.y = Math.max(y0, Math.min(y1, Math.round(g.oy + dy)));
-  if (g.o.x > gm.W - 160) gameWidth();
+  g.o.x = Math.min(gm.W - 40, g.o.x);
   if (g.plant) { g.it.style.left = (g.o.x - 80) + 'px'; g.it.style.top = `${GT + g.o.y - 168}px`; }
   else { const [, w, h] = DECO[g.o.t]; g.it.style.left = (g.o.x - w / 2) + 'px'; g.it.style.top = `${GT + g.o.y - h}px`; }
   g.it.style.zIndex = !g.plant && FLAT.includes(g.o.t) ? 1 : zOf(g.o.y);
   if (e.clientX > innerWidth - 40) gm.cx = Math.min(gm.W - innerWidth, gm.cx + 8); else if (e.clientX < 40) gm.cx = Math.max(0, gm.cx - 8);
-  if (e.clientY > innerHeight - 40) gm.cy = Math.min(WH - innerHeight, gm.cy + 8); else if (e.clientY < 90) gm.cy = Math.max(0, gm.cy - 8);
+  if (e.clientY > innerHeight - 40) gm.cy = Math.min(gm.H - innerHeight, gm.cy + 8); else if (e.clientY < 90) gm.cy = Math.max(0, gm.cy - 8);
 }
 function gameUp(e) {
-  if (!gm) return; if (gm.joy && e.pointerId === gm.joy.id) { gm.joy.el.style.transform = ''; gm.joy = null; return; } const g = gm.drag; gm.drag = null;
+  if (!gm) return; if (gm.joy && e.pointerId === gm.joy.id) { gm.joy.el.style.transform = ''; gm.joy.box.hidden = true; gm.joy = null; return; } const g = gm.drag; gm.drag = null;
   if (g && !g.moved && !g.pan && !g.plant) { gm.sel = gm.sel === g.id ? '' : g.id; gm.el.querySelectorAll('.gdeco').forEach(x => x.classList.toggle('sel', x.dataset.did === gm.sel)); }
   if (g && g.moved) gm.justDragged = true;
 }
@@ -107,22 +113,20 @@ async function gameClick(e) {
     if (g === 'edit') return gameEdit(!gm.edit);
     if (g === 'do') return gameDo(b.dataset.t);
     if (g === 'carry') return gameCarry();
+    if (g === 'size') return gameSize(Number(b.dataset.d));
     if (g === 'memo') { if (gm.near) { db.cur = gm.near; logDlg('memo'); } return; }
     if (g === 'add') { const [, , h] = DECO[b.dataset.t], d = { id: uid(), t: b.dataset.t, x: Math.round(gm.cx + innerWidth / 2 + (Math.random() * 60 - 30)), y: Math.max(20, Math.min(maxY(), Math.round(gm.cy + innerHeight * .45 - GT + Math.random() * 40))) }; gm.deco.push(d); gm.el.querySelector('.gworld').insertAdjacentHTML('beforeend', dcell(d)); return; }
     if (g === 'del') { gm.deco = gm.deco.filter(d => d.id !== b.dataset.id); gm.el.querySelector(`[data-did="${b.dataset.id}"]`).remove(); gm.sel = ''; return; }
     return;
   }
-  if (gm.edit || e.target.closest('.gpanel,.ghud,.gjoy')) return;
-  const c = e.target.closest('[data-gid]'); // 식물을 누르면 그 옆으로, 땅을 누르면 그 자리로 걸어간다
-  if (c && c.dataset.gid !== gm.carry) { const p = gm.pos[c.dataset.gid]; gm.tx = p.x + (gm.x < p.x ? -62 : 62); gm.ty = p.y + 4; }
-  else { gm.tx = wxOf(e); gm.ty = e.clientY + gm.cy - GT; }
 }
 // 꾸미기 시작/끝. 끝낼 때 자리와 장식을 저장한다.
 async function gameEdit(on) {
   if (gm.busy) return;
   if (!on) {
     const pos = gm.pos, deco = gm.deco.map(({ id, t, x, y }) => ({ id, t, x, y }));
-    if (!await save(d => { d.kids.forEach(k => { if (pos[k.id]) k.gpos = { x: pos[k.id].x, y: pos[k.id].y }; }); d.gdeco = deco; })) return;
+    const map = { w: gm.W, h: gm.H };
+    if (!await save(d => { d.kids.forEach(k => { if (pos[k.id]) k.gpos = { x: pos[k.id].x, y: pos[k.id].y }; }); d.gdeco = deco; d.gmap = map; })) return;
     toast('화단을 저장했어요');
   }
   if (on && gm.carry) await gameCarry();
@@ -140,7 +144,7 @@ function gameClose() {
   if (!gm) return; gm.el.remove(); gm = null; document.body.classList.remove('gaming');
   removeEventListener('keydown', gameKey); removeEventListener('keyup', gameKey); render();
 }
-const gameSub = () => { const t = thirsty().length, s = $('#gsub'); if (s) s.textContent = gm.edit ? '끌어서 옮기고, 아래에서 장식을 골라요' : `식물 ${gm.ids.length}개${t ? ` · 목마른 식물 ${t}개` : ' · 모두 촉촉해요'}`; };
+const gameSub = () => { const t = thirsty().length, s = $('#gsub'); if (s) s.textContent = gm.edit ? '' : `식물 ${gm.ids.length}개${t ? ` · 목마른 식물 ${t}개` : ' · 모두 촉촉해요'}`; };
 
 const placePlant = (id, lift) => { const c = gm.el.querySelector(`[data-gid="${id}"]`), p = gm.pos[id]; if (!c) return; c.style.left = (p.x - 80) + 'px'; c.style.top = `${GT + p.y - 168}px`; c.style.zIndex = zOf(p.y) + (lift ? 1 : 0); c.classList.toggle('lifted', Boolean(lift)); };
 function gameLoop(now) {
@@ -159,22 +163,14 @@ function gameLoop(now) {
     if (vx || vy) { gm.x = Math.max(30, Math.min(gm.W - 30, gm.x + vx * 180 * dt)); gm.y = Math.max(-20, Math.min(my, gm.y + vy * 130 * dt)); if (Math.abs(vx) > .2) gm.dir = Math.sign(vx); }
     h.style.left = (gm.x - 33) + 'px'; h.style.top = `${GT + gm.y - 94}px`; h.style.zIndex = zOf(gm.y);
     h.classList.toggle('walk', Boolean(vx || vy)); h.classList.toggle('flip', gm.dir < 0); h.classList.toggle('carry', Boolean(gm.carry));
-    if (gm.carry) { gm.pos[gm.carry] = { x: Math.round(gm.x + gm.dir * 46), y: Math.round(gm.y + 2) }; placePlant(gm.carry, true); if (gm.pos[gm.carry].x > gm.W - 200) gameWidth(); }
-    gm.cx = Math.max(0, Math.min(gm.W - innerWidth, gm.x - innerWidth / 2)); gm.cy = Math.max(0, Math.min(WH - innerHeight, GT + gm.y - innerHeight * .45));
+    if (gm.carry) { gm.pos[gm.carry] = { x: Math.round(gm.x + gm.dir * 46), y: Math.round(gm.y + 2) }; placePlant(gm.carry, true); }
+    gm.cx = Math.max(0, Math.min(gm.W - innerWidth, gm.x - innerWidth / 2)); gm.cy = Math.max(0, Math.min(gm.H - innerHeight, GT + gm.y - innerHeight * .45));
     let near = null, best = 1; gm.ids.forEach(id => { if (id === gm.carry) return; const p = gm.pos[id], d = Math.hypot((p.x - gm.x) / 85, (p.y - gm.y) / 60); if (d < best) { best = d; near = id; } });
     if (gm.carry) near = gm.carry;
     if (near !== gm.near) { gm.near = near; gm.el.querySelectorAll('.gp').forEach(c => c.classList.toggle('near', c.dataset.gid === near)); gamePanel(); }
   } else { h.style.left = (gm.x - 33) + 'px'; h.style.top = `${GT + gm.y - 94}px`; }
   world.style.transform = `translate(${-gm.cx}px,${-gm.cy}px)`;
-  gameMini();
   requestAnimationFrame(gameLoop);
-}
-// 왼쪽 위 작은 지도: 식물(초록), 나(빨강), 지금 보이는 곳(네모)
-function gameMini() {
-  const m = gm.el.querySelector('.gmini'); if (!m) return; const k = 110 / gm.W, H = WH * k;
-  m.style.height = H + 'px'; const at = (el, x, y) => { el.style.left = (x * k) + 'px'; el.style.top = (y * k) + 'px'; };
-  at(m.querySelector('.mh'), gm.x, GT + gm.y); m.querySelectorAll('.mp').forEach(e => { const p = gm.pos[e.dataset.m]; if (p) at(e, p.x, GT + p.y); });
-  const v = m.querySelector('.mv'); at(v, gm.cx, gm.cy); v.style.width = (innerWidth * k) + 'px'; v.style.height = (innerHeight * k) + 'px';
 }
 // 식물 들기/내려놓기: 든 식물은 캐릭터를 따라다니고, 내려놓으면 그 자리를 저장한다
 async function gameCarry() {
@@ -186,7 +182,7 @@ async function gameCarry() {
 }
 function gamePanel() {
   const p = $('#gpanel'); if (!p) return; const k = gm.near && kidOf(gm.near);
-  if (!k) { p.innerHTML = '<span class="ghint">왼쪽 아래 동그라미를 밀거나 화면을 눌러 걸어가요. 식물 가까이 가 보세요.</span>'; return; }
+  p.hidden = !k; if (!k) { p.innerHTML = ''; return; }
   if (gm.carry) { p.innerHTML = `<div class="gname"><b>${esc(k.name)}</b><em>들고 있어요 · 원하는 곳으로 걸어가요</em></div><div class="gacts one"><button type="button" data-g="carry" style="--c:#8a6a4f">${icon('repot')}<span>여기에 내려놓기</span></button></div>`; return; }
   const w = Plant.water(k, db.logs, today()), sp = Plant.nameOf(k);
   p.innerHTML = `<div class="gname"><b>${esc(k.name)}</b><em>${sp && sp !== k.name ? esc(sp) + ' · ' : ''}${w.left > 0 ? `물 주기 D-${w.left}` : w.left === 0 ? '오늘 물 줄 날' : `물 줄 날 ${-w.left}일 지남`}</em></div><div class="gacts">${Object.keys(CARE).map(t => `<button type="button" data-g="do" data-t="${t}" style="--c:${Care.TYPES[t].c}" class="${didToday(k.id, t) ? 'off' : ''}">${icon(t)}<span>${didToday(k.id, t) ? '오늘 했어요' : CARE[t][1]}</span></button>`).join('')}<button type="button" data-g="memo" style="--c:${Care.TYPES.memo.c}">${icon('memo')}<span>메모</span></button><button type="button" data-g="carry" style="--c:#8a6a4f">${icon('grid')}<span>옮기기</span></button></div>`;
