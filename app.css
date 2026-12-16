@@ -430,3 +430,8 @@ body.gaming{overflow:hidden}
 .gpal button{flex:none;display:grid;justify-items:center;gap:2px;width:64px;padding:6px 2px;border:0;border-radius:14px;background:#f3ece0;font:inherit;font-size:11px;color:#4f3f3a}
 .gpal svg{width:40px;height:34px}
 @media (prefers-reduced-motion:reduce){.gdeco .spin{animation:none}}
+
+.acc summary .chip{white-space:nowrap}.pacc summary{grid-template-columns:auto minmax(0,1fr) auto auto}.pacc summary>.ic:first-child{color:var(--water,#4f86c0)}
+.pacc summary em{font-style:normal;font-weight:400;font-size:13px;color:var(--sub)}.pacc.hot summary .chip{background:#fde2dc;color:#c0452f}
+.pacc .pbody{padding:0 16px 14px;display:grid;gap:6px}.pacc .pbody p{margin:0}
+.acc>.logs{padding:0 12px 8px}

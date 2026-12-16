@@ -167,9 +167,9 @@ function garden() {
 
 // 홈: 물 줄 날과 관리 요약
 function plantCard(k) {
-  const w = Plant.water(k, db.logs, today()), info = Plant.PLANTS[k.plant];
-  const head = w.left > 0 ? `물 주기 D-${w.left}` : w.left === 0 ? '오늘 물 줄 날이에요' : `물 줄 날이 ${-w.left}일 지났어요`;
-  return `<div class="notice ${w.left <= 0 ? 'hot' : ''}"><div class="row between"><span><b>${esc(k.name)}${Plant.nameOf(k) && Plant.nameOf(k) !== k.name ? ` (${esc(Plant.nameOf(k))})` : ''}</b><br><b>${head}</b><br><span class="sub">${w.last ? `마지막 물 ${kd(w.last)}` : '아직 물 준 기록이 없어요'} · ${w.n}일마다</span></span><button class="btn main" data-act="water" data-id="${k.id}">${icon('water', 's')}물 줬어요</button></div>${info ? `<p class="sub">${esc(info.how)}</p><p class="sub">${info.light} · ${info.temp}</p>` : ''}<div class="row"><button class="btn" data-tab="tips">관리법·키우기 팁</button></div></div>`;
+  const w = Plant.water(k, db.logs, today()), info = Plant.PLANTS[k.plant], sp = Plant.nameOf(k);
+  const head = w.left > 0 ? `D-${w.left}` : w.left === 0 ? '오늘 물 줄 날' : `${-w.left}일 지남`;
+  return `<details class="acc pacc ${w.left <= 0 ? 'hot' : ''}" data-key="p:${k.id}"><summary>${icon('water')}<b>${esc(k.name)}${sp && sp !== k.name ? ` <em>${esc(sp)}</em>` : ''}</b><span class="chip">${head}</span>${icon('down', 's')}</summary><div class="pbody"><p class="sub">${w.last ? `마지막 물 ${kd(w.last)}` : '아직 물 준 기록이 없어요'} · ${w.n}일마다</p>${info ? `<p>${esc(info.how)}</p><p class="sub">${info.light} · ${info.temp}</p><p class="sub">${esc(info.tip)}</p>` : ''}</div></details>`;
 }
 
 function plantTips() {
