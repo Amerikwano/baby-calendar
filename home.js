@@ -241,6 +241,7 @@ async function inviteDlg(role) {
   if (!myNick(catOf(K()))) return nickDlg(() => inviteDlg(role), catOf(K()));
   const edit = role === 'editor';
   const c = catOf(K());
+  if (c === 'plant' && !edit) return openDlg(`<form data-form="none"><h2>내 화단에 초대하기</h2><p class="notice"><b>${esc(gName())}에 놀러 오라고 초대해요</b><br><span class="sub">초대받은 사람은 내 화단을 돌아다니며 구경만 할 수 있어요. 메모와 다른 수첩은 보이지 않아요.</span></p><p class="sub">초대 링크는 한 사람만, 3일 안에 쓸 수 있어요. 받은 사람이 로그인하면 내가 승인해야 들어와요. 여러 명을 부르려면 한 사람씩 따로 보내 주세요.</p><button type="button" class="soc kakao" data-act="sendinvite" data-role="${role}">${KAKAO_MARK}카카오톡으로 초대 보내기</button><button type="button" class="btn" data-act="sendinvite" data-role="${role}" data-other="1">다른 앱으로 보내기</button></form>`);
   openDlg(`<form data-form="none"><h2>${edit ? '함께 쓰기 초대' : '보기만 초대'}</h2><p class="notice"><b>${esc(K().name)}의 ${CAT[c]} 수첩에 초대해요</b><br><span class="sub">초대받은 사람은 ${CAT[c]} 수첩만 볼 수 있어요. 다른 수첩에 초대하려면 위에서 그 수첩으로 바꾼 뒤 초대하세요.</span></p><p class="sub">${edit ? `초대받은 사람은 이 수첩을 같이 보고 고칠 수 있어요. ${c === 'couple' ? '연인에게' : c === 'pet' ? '함께 돌보는 가족에게' : '아빠·엄마처럼 함께 기록할 사람에게'} 보내세요.` : `초대받은 사람은 일기와 앨범만 보고 좋아요와 댓글을 달 수 있어요. ${c === 'couple' ? '둘의 이야기를 나눌 친구에게' : c === 'pet' ? '소식을 나눌 가족과 친구에게' : '할머니·이모처럼 아기 소식을 나눌 사람에게'} 보내세요.`}</p><p class="sub">초대 링크는 한 사람만, 3일 안에 쓸 수 있어요. 받은 사람이 카카오로 로그인하면, 내가 그 사람의 카카오 이름과 사진을 보고 승인해야 들어와요. 여러 명을 부르려면 한 사람씩 따로 보내 주세요. 사진은 줄여서 가족 수첩 서버에 올라가요.</p><button type="button" class="soc kakao" data-act="sendinvite" data-role="${role}">${KAKAO_MARK}카카오톡으로 초대 보내기</button><button type="button" class="btn" data-act="sendinvite" data-role="${role}" data-other="1">다른 앱으로 보내기</button></form>`);
 }
 async function sendInvite(role, other) {
@@ -249,10 +250,10 @@ async function sendInvite(role, other) {
     const h = await famCreate();
     if (famLeft()) await famUpload((n, all) => busy('사진을 가족 수첩에 올리는 중', `${n}/${all}`, n, all), true);
     busy('초대 링크를 만드는 중'); const c = catOf(K()), r = await famCall(h, 'invite', { body: { role, cat: c } });
-    const url = `${Share.APP}?join=${h.id}.${r.code}`, kid = K(), name = kid.name + '네';
-    const who = myNick(c) || kid.name, ga = who + josa(who), title = role === 'editor' ? `${name} 수첩에 함께 기록해요` : `${name}에 놀러 오세요`, desc = role === 'editor' ? `${ga} ${CAT[c]} 수첩을 같이 쓰자고 초대했어요` : `${ga} ${CAT[c]} 수첩의 일기와 사진을 보여 드리고 싶대요`;
+    const pl = c === 'plant' && role !== 'editor', url = `${Share.APP}?${ONLY ? 'only=' + ONLY + '&' : ''}join=${h.id}.${r.code}`, kid = K(), name = kid.name + '네';
+    const who = myNick(c) || kid.name, ga = who + josa(who), title = pl ? `${gName()}에 놀러 오세요` : role === 'editor' ? `${name} 수첩에 함께 기록해요` : `${name}에 놀러 오세요`, desc = pl ? `${ga} 가꾸는 화단을 구경하러 오세요. 식물들이 기다리고 있어요` : role === 'editor' ? `${ga} ${CAT[c]} 수첩을 같이 쓰자고 초대했어요` : `${ga} ${CAT[c]} 수첩의 일기와 사진을 보여 드리고 싶대요`;
     busyOff(); famUpload();
-    if (!other && !noKakaoLink()) { try { await loadKakao(); const link = { mobileWebUrl: url, webUrl: url }; Kakao.Share.sendDefault({ objectType: 'feed', content: { title, description: desc, imageUrl: Share.APP + 'icon-512.png?v=3', imageWidth: 512, imageHeight: 512, link }, buttons: [{ title: role === 'editor' ? '함께 쓰기' : '놀러 가기', link }] }); return; } catch { toast('카카오톡을 열지 못했어요. 다른 앱으로 보내기를 눌러 주세요.'); return; } }
+    if (!other && !noKakaoLink()) { try { await loadKakao(); const link = { mobileWebUrl: url, webUrl: url }; Kakao.Share.sendDefault({ objectType: 'feed', content: { title, description: desc, imageUrl: Share.APP + (pl ? 'icon-plant-512.png' : 'icon-512.png?v=3'), imageWidth: 512, imageHeight: 512, link }, buttons: [{ title: pl ? '화단 구경하기' : role === 'editor' ? '함께 쓰기' : '놀러 가기', link }] }); return; } catch { toast('카카오톡을 열지 못했어요. 다른 앱으로 보내기를 눌러 주세요.'); return; } }
     if (navigator.share) return navigator.share({ title, text: desc, url }).catch(() => { });
     await navigator.clipboard.writeText(`${title}\n${desc}\n${url}`); toast('초대 링크를 복사했어요');
   } catch (e) { busyOff(); toast(e.message); }
