@@ -456,3 +456,7 @@ body.gaming{overflow:hidden}
 .gpal button{width:auto;padding:4px 0;font-size:9.5px;letter-spacing:-.04em;border-radius:10px}.gpal svg{width:30px;height:26px}
 .gsize{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#4f3f3a}.gsize span{margin-right:auto}
 .gsize button{border:0;border-radius:12px;background:#f3ece0;padding:7px 12px;font:inherit;font-size:13px;color:#4f3f3a}
+
+.ghero .vb,.ghero .vs{display:none}.ghero[data-face=b] .vf,.ghero[data-face=s] .vf{display:none}.ghero[data-face=b] .vb,.ghero[data-face=s] .vs{display:inline}
+.ghero[data-face=s] .vs .lg1{transform-origin:50% 0}
+.ghero.carry[data-face=f] .arm,.ghero.carry[data-face=b] .arm{transform:none}
