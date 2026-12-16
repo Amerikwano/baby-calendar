@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.43.1';
+const APP_VERSION = '0.43.2';
 const S = Schedule, $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -1395,6 +1395,7 @@ async function moreActs(act, b, id) {
   else if (act === 'pot') { if (id !== db.cur) await save(x => { x.cur = id; }); potDlg(id); }
   else if (act === 'potdo') potDo(d.t, id);
   else if (act === 'game') gameOpen();
+  else if (act === 'gmemo') { if (id) db.cur = id; logDlg('memo'); }
   else if (act === 'pickkid') { dlg.close(); if (id !== db.cur) { await save(x => { x.cur = id; }); albView = ''; albYear = ''; syncAI(); } }
   else if (act === 'report') reportDlg(d.d);
   else if (act === 'alerts') alertsDlg();

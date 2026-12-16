@@ -313,7 +313,7 @@ nav div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minma
 .rgbtn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--soft);border-radius:14px;padding:12px 14px;font:inherit;font-size:15.5px;color:inherit;cursor:pointer;text-align:left}.rgbtn .ic{width:20px;height:20px;color:#b87324}.rgtip{margin:0 0 6px;font-size:12px}.rgcal .row{justify-content:flex-end;margin-top:6px}
 
 /* 식물 화단: 흙에 심은 식물, 앞쪽 울타리. 물을 안 주면 시들고, 주면 싱싱해진다 */
-.garden{background:linear-gradient(180deg,#eaf4f8 0%,#f7f3e6 70%);border-radius:26px;padding:14px 10px 12px;display:grid;gap:6px;overflow:hidden}
+.garden{background:#fff;box-shadow:var(--shadow);border-radius:26px;padding:14px 10px 12px;display:grid;gap:6px;overflow:hidden}
 .garden h2{font-size:18px}
 .gbed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 0}
 .gp{position:relative;display:grid;justify-items:center;align-content:start;gap:1px;padding:0 2px 6px;border:0;background:none;color:inherit;font:inherit;min-width:0}
