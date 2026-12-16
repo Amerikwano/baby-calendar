@@ -27,6 +27,50 @@ Object.assign(DECO, {
   pond: ['연못', 130, 54, '<ellipse cx="65" cy="30" rx="62" ry="22" fill="#9fc7a0"/><ellipse cx="65" cy="30" rx="54" ry="17" fill="#7cc0e3"/><ellipse cx="48" cy="25" rx="16" ry="4" fill="#fff" opacity=".45"/><ellipse cx="92" cy="34" rx="9" ry="4" fill="#6aa646"/>'],
   grass: ['풀숲', 50, 28, '<path d="M6 28L10 8 14 28M16 28L22 2 26 28M28 28L33 10 36 28M38 28L44 6 46 28" fill="#5f9f45"/>'],
 });
+// 장식 더: 건물, 나무, 소품, 돌아다니는 동물
+const RB = '#ddd5c8';
+Object.assign(DECO, {
+  house: ['집', 130, 120, '<rect x="92" y="14" width="10" height="26" fill="#8a5d3b"/><rect x="15" y="50" width="100" height="70" fill="#f7e8cc" stroke="#c9a576" stroke-width="2"/><path d="M5 54L65 8l60 46z" fill="#c46f4a"/><rect x="52" y="80" width="26" height="40" rx="3" fill="#8a5d3b"/><circle cx="73" cy="101" r="2" fill="#ffd976"/><rect x="24" y="66" width="20" height="18" fill="#bfe3f3" stroke="#fff" stroke-width="3"/><rect x="86" y="66" width="20" height="18" fill="#bfe3f3" stroke="#fff" stroke-width="3"/>'],
+  shed: ['창고', 100, 90, '<rect x="8" y="34" width="84" height="56" fill="#c8553d"/><path d="M2 38L50 4l48 34z" fill="#8a3b2a"/><rect x="32" y="52" width="36" height="38" fill="#f7e8cc"/><path d="M32 52l36 38M68 52L32 90" stroke="#c8553d" stroke-width="4"/><rect x="40" y="18" width="20" height="12" fill="#f7e8cc"/>'],
+  green: ['온실', 120, 86, '<rect x="6" y="36" width="108" height="50" fill="#d8eef5" stroke="#fff" stroke-width="3"/><path d="M6 38Q60-6 114 38z" fill="#e6f5fb" stroke="#fff" stroke-width="3"/><path d="M33 36v50M60 14v72M87 36v50" stroke="#fff" stroke-width="3"/><circle cx="22" cy="74" r="7" fill="#6aa646"/><circle cx="48" cy="72" r="8" fill="#5f9f45"/><circle cx="76" cy="74" r="7" fill="#ef6f86"/><circle cx="100" cy="72" r="8" fill="#6aa646"/>'],
+  well: ['우물', 60, 70, '<rect x="11" y="14" width="4" height="32" fill="#8a5d3b"/><rect x="45" y="14" width="4" height="32" fill="#8a5d3b"/><rect x="8" y="44" width="44" height="26" rx="4" fill="#a9a59c"/><path d="M8 52h44M8 61h44M22 44v8M38 52v9M22 61v9" stroke="#8a867d" stroke-width="1.5"/><path d="M2 16L30 0l28 16z" fill="#c46f4a"/><path d="M30 16v16" stroke="#5b4636"/><rect x="25" y="32" width="10" height="9" rx="2" fill="#8a5d3b"/>'],
+  dogh: ['개집', 70, 60, '<rect x="8" y="24" width="54" height="36" fill="#d9a66b"/><path d="M2 28L35 2l33 26z" fill="#6aa0d8"/><path d="M24 60V44a11 11 0 0 1 22 0v16z" fill="#5b4636"/>'],
+  mail: ['우체통', 30, 56, '<rect x="13" y="20" width="4" height="36" fill="#8a5d3b"/><path d="M3 24V12a12 10 0 0 1 24 0v12z" fill="#e2453d"/><rect x="24" y="2" width="3" height="12" fill="#ffd25e"/>'],
+  tree: ['나무', 80, 110, '<rect x="34" y="60" width="12" height="50" rx="4" fill="#8a5d3b"/><circle cx="40" cy="38" r="30" fill="#5f9f45"/><circle cx="20" cy="54" r="18" fill="#6aa646"/><circle cx="60" cy="54" r="18" fill="#4f8a3f"/>'],
+  apple: ['사과나무', 80, 110, '<rect x="34" y="60" width="12" height="50" rx="4" fill="#8a5d3b"/><circle cx="40" cy="38" r="30" fill="#6aa646"/><circle cx="20" cy="54" r="18" fill="#5f9f45"/><circle cx="60" cy="54" r="18" fill="#6aa646"/>' + [[28, 28], [52, 24], [40, 46], [18, 56], [62, 58], [46, 64]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#e2453d"/>`).join('')],
+  sun: ['해바라기', 40, 80, '<path d="M20 80V30" stroke="#4f8a3f" stroke-width="3"/><ellipse cx="12" cy="56" rx="9" ry="4" fill="#6aa646" transform="rotate(-25 12 56)"/><ellipse cx="28" cy="48" rx="9" ry="4" fill="#6aa646" transform="rotate(25 28 48)"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cx="20" cy="9" rx="4" ry="8" fill="#ffd25e" transform="rotate(${a} 20 20)"/>`).join('') + '<circle cx="20" cy="20" r="8" fill="#8a5d3b"/>'],
+  stump: ['그루터기', 50, 30, '<path d="M6 30V12h38v18z" fill="#8a5d3b"/><ellipse cx="25" cy="12" rx="19" ry="6" fill="#d9a66b"/><ellipse cx="25" cy="12" rx="10" ry="3" fill="none" stroke="#b88f5c"/>'],
+  pot: ['꽃화분', 40, 40, '<path d="M8 22h24l-4 18H12z" fill="#c46f4a"/><circle cx="20" cy="14" r="9" fill="#6aa646"/><circle cx="14" cy="10" r="4" fill="#ffd25e"/><circle cx="25" cy="9" r="4" fill="#ef6f86"/><circle cx="20" cy="17" r="3.5" fill="#b98ae6"/>'],
+  arch: ['꽃아치', 90, 92, '<path d="M10 92V42a35 35 0 0 1 70 0v50" fill="none" stroke="#b07a4a" stroke-width="6"/>' + [[10, 52], [13, 30], [27, 12], [45, 7], [63, 12], [77, 30], [80, 52], [10, 72], [80, 72]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="#6aa646"/><circle cx="${x + 2}" cy="${y - 2}" r="3.5" fill="${['#ef6f86', '#ffd25e', '#fff'][i % 3]}"/>`).join('')],
+  crow: ['허수아비', 50, 80, '<rect x="23" y="20" width="4" height="60" fill="#8a5d3b"/><rect x="4" y="30" width="42" height="4" fill="#8a5d3b"/><path d="M12 30h26l-3 24H15z" fill="#e2453d"/><circle cx="25" cy="18" r="9" fill="#f2d79a"/><path d="M14 12h22l-4-10H18z" fill="#8a5d3b"/><rect x="8" y="11" width="34" height="3" fill="#6b4a33"/><circle cx="22" cy="18" r="1.3" fill="#4f3f3a"/><circle cx="28" cy="18" r="1.3" fill="#4f3f3a"/>'],
+  cart: ['수레', 70, 44, '<path d="M6 10h48l-6 20H12z" fill="#b07a4a"/><circle cx="20" cy="8" r="6" fill="#ef6f86"/><circle cx="32" cy="7" r="6" fill="#ffd25e"/><circle cx="43" cy="8" r="5" fill="#6aa646"/><path d="M54 12l14-6" stroke="#8a5d3b" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="34" r="9" fill="#4f4a45"/><circle cx="44" cy="34" r="3" fill="#a9a59c"/>'],
+  hay: ['건초', 56, 36, '<rect x="2" y="6" width="52" height="30" rx="6" fill="#e8c46a"/><path d="M2 16h52M2 26h52" stroke="#c9a14a" stroke-width="2"/><path d="M8 6l-3-5M20 6l1-5M40 6l3-5" stroke="#e8c46a" stroke-width="2"/>'],
+  hive: ['벌통', 40, 50, '<rect x="18" y="34" width="4" height="16" fill="#8a5d3b"/><ellipse cx="20" cy="22" rx="16" ry="14" fill="#f2c94c"/><path d="M6 16h28M4 24h32M7 31h26" stroke="#d9a63a" stroke-width="2"/><circle cx="20" cy="30" r="2.5" fill="#5b4636"/>'],
+  cat: ['고양이', 44, 34, '<path d="M6 20q-6-14 4-16" stroke="#f0a35e" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="20" cy="24" rx="14" ry="8" fill="#f0a35e"/><rect x="10" y="27" width="4" height="7" rx="2" fill="#f0a35e"/><rect x="26" y="27" width="4" height="7" rx="2" fill="#f0a35e"/><circle cx="34" cy="14" r="9" fill="#f0a35e"/><path d="M27 8l2-8 5 6zM36 6l5-6 1 8z" fill="#f0a35e"/><circle cx="37" cy="13" r="1.4" fill="#4f3f3a"/><circle cx="31" cy="13" r="1.4" fill="#4f3f3a"/><path d="M33 17l1 1 1-1" stroke="#4f3f3a" stroke-width="1" fill="none"/>'],
+  dog: ['강아지', 48, 38, '<path d="M6 18l-4-8" stroke="#c99a6b" stroke-width="4" stroke-linecap="round"/><ellipse cx="20" cy="24" rx="15" ry="9" fill="#e8c9a0"/><rect x="9" y="28" width="5" height="10" rx="2" fill="#e8c9a0"/><rect x="26" y="28" width="5" height="10" rx="2" fill="#e8c9a0"/><circle cx="36" cy="14" r="10" fill="#e8c9a0"/><ellipse cx="29" cy="14" rx="4" ry="8" fill="#a87a4f"/><ellipse cx="44" cy="17" rx="3" ry="2.5" fill="#4f3f3a"/><circle cx="38" cy="11" r="1.5" fill="#4f3f3a"/>'],
+  bunny: ['토끼', 36, 40, `<g stroke="${RB}" stroke-width=".8"><ellipse cx="16" cy="30" rx="12" ry="9" fill="#fff"/><circle cx="4" cy="28" r="4" fill="#fff"/><ellipse cx="24" cy="9" rx="3" ry="9" fill="#fff"/><ellipse cx="30" cy="9" rx="3" ry="9" fill="#fff"/><circle cx="27" cy="22" r="7" fill="#fff"/></g><ellipse cx="30" cy="9" rx="1.3" ry="6" fill="#f7b6c6"/><circle cx="30" cy="21" r="1.3" fill="#4f3f3a"/><circle cx="33.5" cy="24" r="1" fill="#f08ca0"/>`],
+  chick: ['병아리', 24, 24, '<circle cx="12" cy="13" r="9" fill="#ffd94a"/><circle cx="16" cy="9" r="1.3" fill="#4f3f3a"/><path d="M20 11l4 1.5-4 1.5z" fill="#f08a3c"/><path d="M10 24v-3M14 24v-3" stroke="#f08a3c" stroke-width="1.5"/>'],
+  hen: ['닭', 44, 44, `<g stroke="${RB}"><path d="M4 20q-2-12 8-8" fill="#fff"/><ellipse cx="20" cy="26" rx="15" ry="11" fill="#fff"/><circle cx="32" cy="14" r="7" fill="#fff"/></g><path d="M28 7q2-5 4-1 2-4 4 1z" fill="#e2453d"/><path d="M39 14l5 2-5 2z" fill="#f2b33d"/><path d="M36 18q1 4-2 4" fill="#e2453d"/><circle cx="34" cy="13" r="1.3" fill="#4f3f3a"/><path d="M16 37v7M24 37v7" stroke="#f2b33d" stroke-width="2"/>`],
+  duck: ['오리', 44, 36, `<ellipse cx="18" cy="24" rx="16" ry="10" fill="#fff" stroke="${RB}"/><circle cx="32" cy="12" r="7" fill="#3f8f5a"/><path d="M38 12l6 2-6 2z" fill="#f2b33d"/><circle cx="34" cy="10" r="1.2" fill="#fff"/><path d="M14 34v2M22 34v2" stroke="#f2b33d" stroke-width="2"/>`],
+  hog: ['고슴도치', 40, 26, '<path d="M6 12l-4-2M10 7l-3-4M16 4l-1-4M23 4l1-4M29 6l3-3" stroke="#5b4636" stroke-width="2"/><path d="M4 22Q4 4 22 4q12 0 14 12z" fill="#7a5a43"/><path d="M28 14q8 0 10 6l-8 3z" fill="#e8c9a0"/><circle cx="37" cy="20" r="1.6" fill="#4f3f3a"/><circle cx="31" cy="17" r="1.2" fill="#4f3f3a"/><path d="M8 22v4M24 22v4" stroke="#5b4636" stroke-width="2.5"/>'],
+});
+const ANIMALS = ['cat', 'dog', 'bunny', 'chick', 'hen', 'duck', 'hog'];
+// 꾸미기 고르기 칸: 종류별로 나눈다
+const PCAT = [['자연', ['tulip', 'sun', 'pot', 'bush', 'tree', 'apple', 'grass', 'mush', 'stone', 'stump']], ['길·울타리', ['path', 'dirt', 'fence', 'hedge', 'arch', 'pond']], ['건물', ['house', 'shed', 'green', 'well', 'dogh', 'bird', 'mail']], ['소품', ['bench', 'lamp', 'mill', 'gnome', 'sign', 'crow', 'cart', 'hay', 'hive']], ['동물', ANIMALS]];
+// 동물: 놓은 자리 둘레를 천천히 돌아다니다 쉬다 한다(자리는 그대로, 보이는 것만 움직인다)
+function gameAnimals(dt) {
+  if (!gm.anim) gm.anim = gm.deco.filter(d => ANIMALS.includes(d.t)).map(d => ({ d, el: gm.el.querySelector(`[data-did="${d.id}"]`), ox: 0, oy: 0, tx: 0, ty: 0, wait: Math.random() * 2, f: 1 }));
+  gm.anim.forEach(a => {
+    if (!a.el) return;
+    const dx = a.tx - a.ox, dy = a.ty - a.oy, dist = Math.hypot(dx, dy); let moving = false;
+    if (a.wait > 0) a.wait -= dt;
+    else if (dist < 2 && a.go) { a.go = false; a.wait = 1 + Math.random() * 3; } // 다 왔으면 잠깐 쉰다
+    else if (dist < 2) { a.go = true; const r = 150, ang = Math.random() * Math.PI * 2; a.tx = Math.cos(ang) * r * Math.random(); a.ty = Math.sin(ang) * r * .5 * Math.random(); a.tx = Math.max(30 - a.d.x, Math.min(gm.W - 30 - a.d.x, a.tx)); a.ty = Math.max(-20 - a.d.y, Math.min(maxY() - a.d.y, a.ty)); }
+    else { const sp = (a.d.t === 'hog' || a.d.t === 'duck' ? 22 : a.d.t === 'chick' ? 30 : 40) * dt; a.ox += dx / dist * Math.min(sp, dist); a.oy += dy / dist * Math.min(sp, dist); if (Math.abs(dx) > 1) a.f = Math.sign(dx); moving = true; }
+    a.el.style.transform = `translate(${a.ox.toFixed(1)}px,${a.oy.toFixed(1)}px)`; a.el.style.zIndex = zOf(a.d.y + a.oy);
+    a.el.classList.toggle('amove', moving); a.el.classList.toggle('aleft', a.f < 0);
+  });
+}
 const GY = { plant: [-45], deco: [-60] };
 const maxY = () => gm.H - GT - 40;
 const posOf = id => gm.pos[id];
@@ -65,9 +109,9 @@ function gameDraw() {
     <div class="ghud"><button type="button" class="gbtn" data-g="exit" aria-label="화단에서 나가기">${icon('left')}</button><span><b>${gm.view ? esc(gm.view.name || '놀러 온 화단') : gm.edit ? '화단 꾸미기' : esc(gName())}</b><em id="gsub"></em></span>${gm.view ? '' : `<button type="button" class="btn ${gm.edit ? 'main' : ''} gedit" data-g="edit">${gm.edit ? '완료' : '꾸미기'}</button>`}</div>
     <div class="gjoy" hidden><i></i></div>
     <div class="gpanel ${gm.edit ? 'wide' : ''}" id="gpanel" aria-live="polite"></div>${gm.edit ? '<div class="gmini" aria-hidden="true"></div>' : ''}`;
-  gm.near = undefined; gameSub(); if (gm.edit) gamePalette(); gm.t = performance.now();
+  gm.near = undefined; gm.anim = null; gameSub(); if (gm.edit) gamePalette(); gm.t = performance.now();
 }
-const gamePalette = () => { $('#gpanel').hidden = false; $('#gpanel').innerHTML = `<div class="gsize"><span>맵 크기 <em id="gsz"></em></span><button type="button" data-g="size" data-d="-1">줄이기</button><button type="button" data-g="size" data-d="1">넓히기</button></div><div class="gpal">${Object.entries(DECO).map(([t, [n, w, h, svg]]) => `<button type="button" data-g="add" data-t="${t}" aria-label="${n} 놓기"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${svg}</svg><span>${n}</span></button>`).join('')}</div>`; };
+const gamePalette = () => { $('#gpanel').hidden = false; $('#gpanel').innerHTML = `<div class="gsize"><span>맵 크기 <em id="gsz"></em></span><button type="button" data-g="size" data-d="-1">줄이기</button><button type="button" data-g="size" data-d="1">넓히기</button></div><div class="gtabs">${PCAT.map(([n], i) => `<button type="button" data-g="pcat" data-i="${i}" aria-pressed="${(gm.pc || 0) === i}">${n}</button>`).join('')}</div><div class="gpal">${PCAT[gm.pc || 0][1].map(t => [t, DECO[t]]).map(([t, [n, w, h, svg]]) => `<button type="button" data-g="add" data-t="${t}" aria-label="${n} 놓기"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${svg}</svg><span>${n}</span></button>`).join('')}</div>`; };
 function gameDown(e) {
   if (!gm) return;
   // 조이스틱: 화면을 누른 자리에 생기고, 누른 채로 미는 쪽으로 걷는다. 그냥 누르기만 하면 움직이지 않는다.
@@ -115,6 +159,7 @@ async function gameClick(e) {
     if (g === 'edit') return gameEdit(!gm.edit);
     if (g === 'do') return gameDo(b.dataset.t);
     if (g === 'carry') return gameCarry();
+    if (g === 'pcat') { gm.pc = Number(b.dataset.i); return gamePalette(); }
     if (g === 'size') return gameSize(Number(b.dataset.d));
     if (g === 'memo') { if (gm.near) { db.cur = gm.near; logDlg('memo'); } return; }
     if (g === 'add') { const [, , h] = DECO[b.dataset.t], d = { id: uid(), t: b.dataset.t, x: Math.round(gm.cx + innerWidth / 2 + (Math.random() * 60 - 30)), y: Math.max(20, Math.min(maxY(), Math.round(gm.cy + innerHeight * .45 - GT + Math.random() * 40))) }; gm.deco.push(d); gm.el.querySelector('.gworld').insertAdjacentHTML('beforeend', dcell(d)); return; }
@@ -175,7 +220,7 @@ function gameLoop(now) {
     if (near !== gm.near) { gm.near = near; gm.el.querySelectorAll('.gp').forEach(c => c.classList.toggle('near', c.dataset.gid === near)); gamePanel(); }
   } else { h.style.left = (gm.x - 33) + 'px'; h.style.top = `${GT + gm.y - 94}px`; }
   world.style.transform = `translate(${-gm.cx}px,${-gm.cy}px)`;
-  if (gm.edit) gameMini();
+  if (gm.edit) gameMini(); else gameAnimals(dt);
   requestAnimationFrame(gameLoop);
 }
 // 꾸미기 때 왼쪽 위 지도: 맵이 클수록 지도도 커진다. 식물(초록), 장식(갈색), 바닥(회색), 나(빨강), 지금 보이는 곳(네모)
