@@ -41,8 +41,8 @@ const nickOk = s => typeof s === 'string' && s.trim().length >= 1 && s.trim().le
 const idOk = s => typeof s === 'string' && /^[0-9a-f]{24}$/.test(s);
 const targetOk = s => typeof s === 'string' && /^[pd]:[\w-]{1,40}$/.test(s);
 // 수첩 종류: 아기, 반려동물, 연애, 개인. 초대는 종류별로 받는다(cats가 없으면 모든 수첩).
-export const CATS = ['baby', 'pet', 'couple', 'me'];
-export const catOf = k => k && (k.kind === 'dog' || k.kind === 'cat') ? 'pet' : k && (k.kind === 'couple' || k.kind === 'me') ? k.kind : 'baby';
+export const CATS = ['baby', 'pet', 'couple', 'me', 'plant'];
+export const catOf = k => !k || !k.kind ? 'baby' : k.kind === 'dog' || k.kind === 'cat' ? 'pet' : k.kind;
 const LISTS = ['events', 'diary', 'photos', 'faces', 'logs'];
 const inCats = (k, cats) => !cats || cats.includes(catOf(k));
 // 그 사람이 볼 수 있는 수첩만 남긴다. '모두'의 기록(kid 없음)은 모든 수첩을 보는 사람만 본다.

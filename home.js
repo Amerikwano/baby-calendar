@@ -288,7 +288,7 @@ function familyDlg() {
 async function joinCheck() {
   const q = new URLSearchParams(location.search), saved = jget('baby-join');
   let j = Fam.parseJoin(q.get('join'));
-  if (j) history.replaceState(null, '', location.pathname + (ONLY ? '?only=baby' : ''));
+  if (j) history.replaceState(null, '', location.pathname + (ONLY ? '?only=' + ONLY : ''));
   else if (saved && Date.now() - saved.t < 30 * 60000) j = { home: saved.home, code: saved.code }; // 로그인하러 갔다 돌아왔다
   jput('baby-join', null);
   if (!j) { if (waits.length && !started && !visits.length) { join = Object.assign({}, waits[0], { wait: waits[0].ticket }); waitPoll(); return true; } return false; }
@@ -298,7 +298,7 @@ async function joinCheck() {
   return true;
 }
 // 초대받은 사람: 1) 카카오로 로그인 2) 별명 3) 승인 기다리기
-const joinFace = c => c === 'couple' ? icon('heart') : c === 'pet' ? icon('paw') : FACE;
+const joinFace = c => c === 'couple' ? icon('heart') : c === 'pet' ? icon('paw') : c === 'plant' ? icon('leaf') : FACE;
 function joinView() {
   const edit = join.role === 'editor', a = Social.account(), tok = myTok(), c = join.cat || 'baby', FACE = joinFace(c), by = join.by || (c === 'baby' ? '' : String(join.name || '').replace(/네$/, ''));
   if (join.wait) return `<section class="ob join"><div class="obmid"><div class="ring">${FACE}</div><h1>승인을 기다리고 있어요</h1><p>${by ? esc(by) + '에게' : '초대한 분에게'} <b>${esc(join.name)}</b>에 들어가도 되는지 물어봤어요.<br>카카오 이름과 사진을 확인하고 승인하면 바로 열려요.</p><p class="sub">이 화면을 닫아도 돼요. 앱을 다시 열면 이어서 확인해요.</p></div><div class="stack"><button type="button" class="soc kakao" data-act="waitkakao">${KAKAO_MARK}${by ? esc(by) + '에게' : '초대한 분께'} 카톡으로 알리기</button><button type="button" class="soc kakao" style="background:var(--ink);color:#fff" data-act="waitnow">지금 확인하기</button><button type="button" class="soc plain" data-act="joinno">다음에 확인할게요</button></div></section>`;
@@ -384,8 +384,8 @@ async function famRestore() {
 
 /* ── 놀러가기 ── */
 // 수첩 종류: 초대, 가족 목록, 놀러가기를 종류별로 나눈다
-const CAT = { baby: '아기', pet: '반려동물', couple: '연애', me: '개인' };
-const catOf = k => k && (k.kind === 'dog' || k.kind === 'cat') ? 'pet' : k && (k.kind === 'couple' || k.kind === 'me') ? k.kind : 'baby';
+const CAT = { baby: '아기', pet: '반려동물', couple: '연애', me: '개인', plant: '식물' };
+const catOf = k => !k || !k.kind ? 'baby' : k.kind === 'dog' || k.kind === 'cat' ? 'pet' : k.kind;
 const catData = (d, c) => { if (!d || !c) return d; const kids = (d.kids || []).filter(k => catOf(k) === c), ids = new Set(kids.map(k => k.id)), o = Object.assign({}, d, { kids }); ['diary', 'photos', 'faces', 'events', 'logs'].forEach(n => { if (Array.isArray(d[n])) o[n] = d[n].filter(x => ids.has(x.kid)); }); return o; };
 const houseKid = v => (v.kid || {});
 function visitsView() {
@@ -533,7 +533,7 @@ async function famForms(f) {
   else if (k === 'vnick') await saveVnick(f);
   else if (k === 'pastejoin') {
     const m = /[?&]join=([0-9a-f]{24}\.[0-9a-f]{24})/.exec(f.querySelector('[name=u]').value || ''); if (!m) { toast('초대 링크가 아니에요. 카카오톡에서 받은 링크를 그대로 붙여 넣어 주세요.'); return true; }
-    dlg.close(); history.replaceState(null, '', location.pathname + '?' + (ONLY ? 'only=baby&' : '') + 'join=' + m[1]); if (await joinCheck()) render();
+    dlg.close(); history.replaceState(null, '', location.pathname + '?' + (ONLY ? 'only=' + ONLY + '&' : '') + 'join=' + m[1]); if (await joinCheck()) render();
   }
   else return false;
   return true;

@@ -25,6 +25,9 @@
     meal: { name: '밥', sub: ['사료', '습식', '간식', '물'], unit: 'g', c: '#b87324' },
     walk: { name: '산책', end: true, c: '#4a8a45' },
     potty: { name: '배변', sub: ['소변', '대변', '둘 다'], c: '#8a6a4f' },
+    water: { name: '물 주기', c: '#3f78b5' },
+    feed: { name: '영양제', c: '#4a8a45' },
+    repot: { name: '분갈이', c: '#a8641c' },
     groom: { name: '미용·손질', sub: ['빗질', '발톱', '귀 청소', '양치', '미용'], c: '#b95a94' },
   };
   const BORN = ['diaper', 'bottle', 'breast', 'sleep', 'food', 'hospital', 'bath', 'play', 'med', 'temp', 'memo'], WAIT = ['kick', 'hospital', 'med', 'weight', 'memo'];
@@ -50,13 +53,14 @@
 let careDays = 3; // 홈에 보여 줄 기록 날짜 수
 const nowText = () => today() + 'T' + new Date().toTimeString().slice(0, 5);
 const logsOf = k => db.logs.filter(l => l.kid === k.id);
-const face = (k, cls) => `<span class="av ${cls || ''}${k && !k.photo && k.kind ? ' pet' : ''}">${k && k.photo ? `<img ${pic(k.photo, 1)} alt="">` : Pet.isPet(k) ? icon('paw') : Couple.is(k) ? icon('heart') : Me.is(k) ? icon('user') : FACE}</span>`;
+const face = (k, cls) => `<span class="av ${cls || ''}${k && !k.photo && k.kind ? ' pet' : ''}">${k && k.photo ? `<img ${pic(k.photo, 1)} alt="">` : Pet.isPet(k) ? icon('paw') : Plant.is(k) ? icon('leaf') : Couple.is(k) ? icon('heart') : Me.is(k) ? icon('user') : FACE}</span>`;
 const addBtns = () => `<button type="button" class="btn" data-act="newcat">${icon('plus', 's')}새 수첩 만들기</button>`;
 // 2개월 15일 (D+76)
 function ageLine(k) {
   const t = today(), n = S.diffDays(t, k.birth);
   if (Couple.is(k)) return `만난 지 ${1 - n}일`;
   if (Me.is(k)) return `만 ${Me.age(k.birth, t)}세`;
+  if (Plant.is(k)) return `함께한 지 ${1 - n}일`;
   if (!k.born) { const g = 280 - n; return `${n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : 'D+' + -n}${g >= 0 && g <= 301 ? `, 임신 ${Math.floor(g / 7)}주 ${g % 7}일` : ''}`; }
   const m = S.ageMonths(k.birth, t), d = S.diffDays(S.addMonths(k.birth, m), t);
   return `${m < 24 ? (m ? m + '개월 ' : '') + d + '일' : `${Math.floor(m / 12)}${Pet.isPet(k) ? '살' : '세'} ${m % 12 ? m % 12 + '개월' : ''}`} (D+${1 - n})`;
@@ -70,7 +74,7 @@ function alerts(k) {
 const todayText = () => { const [, m, x] = today().split('-').map(Number); return `${m}월 ${x}일 (${'일월화수목금토'[new Date(today() + 'T12:00').getDay()]})`; };
 function topBar() {
   const k = K(), hot = bellNew() || !k.born && today() >= k.birth;
-  return `<div><button class="me" data-act="kids" aria-label="${esc(k.name)}, 수첩 고르기">${face(k)}<span><b><span class="nm">${esc(k.name)}</span>${Me.is(k) ? icon('user', k.sex) : Couple.is(k) ? icon('heart', 'girl') : Pet.isPet(k) ? icon('paw', k.sex || 'unk') : icon('baby', k.sex || 'unk')}${k.sex ? `<span class="vh">${Pet.isPet(k) ? Pet.SEX[k.sex] : Me.is(k) ? Family.SEX[k.sex] : Family.SEX[k.sex] + '아이'}</span>` : ''}${manyAll() ? icon('down', 's') : ''}</b><em>${ageLine(k)}</em></span></button></div><div class="hbar"><span class="todayd">${todayText()}</span><span class="hbtn">${visits.length ? `<button class="sq" data-act="visits" aria-label="놀러가기">${icon('visit')}</button>` : ''}<button class="sq" data-act="report" aria-label="하루 요약">${icon('pie')}</button><button class="sq" data-act="alerts" aria-label="알림${hot ? ', 확인할 것이 있어요' : ''}">${icon('bell')}${hot ? '<i></i>' : ''}</button></span></div>`;
+  return `<div><button class="me" data-act="kids" aria-label="${esc(k.name)}, 수첩 고르기">${face(k)}<span><b><span class="nm">${esc(k.name)}</span>${Me.is(k) ? icon('user', k.sex) : Couple.is(k) ? icon('heart', 'girl') : Pet.isPet(k) ? icon('paw', k.sex || 'unk') : Plant.is(k) ? icon('leaf', 'unk') : icon('baby', k.sex || 'unk')}${k.sex ? `<span class="vh">${Pet.isPet(k) ? Pet.SEX[k.sex] : Me.is(k) ? Family.SEX[k.sex] : Family.SEX[k.sex] + '아이'}</span>` : ''}${manyAll() ? icon('down', 's') : ''}</b><em>${ageLine(k)}</em></span></button></div><div class="hbar"><span class="todayd">${todayText()}</span><span class="hbtn">${visits.length ? `<button class="sq" data-act="visits" aria-label="놀러가기">${icon('visit')}</button>` : ''}<button class="sq" data-act="report" aria-label="하루 요약">${icon('pie')}</button><button class="sq" data-act="alerts" aria-label="알림${hot ? ', 확인할 것이 있어요' : ''}">${icon('bell')}${hot ? '<i></i>' : ''}</button></span></div>`;
 }
 function navBar() {
   const M = { home: 'home', cal: 'cal', diary: 'diary', album: 'album', grow: 'album', tips: 'tips', money: 'tips', evt: 'tips' };
@@ -78,7 +82,7 @@ function navBar() {
   const b = (t, n, i) => `<button data-tab="${t}" ${main === t || (main === 'tips' && t === 'money') ? 'aria-current="page"' : ''}>${i}<span>${n}</span></button>`;
   return `<div>${b('home', '홈', `<span class="navface">${face(K())}</span>`)}${b('cal', '달력', icon('cal'))}${b('diary', '일기', icon('diary'))}${Me.isSolo(K()) ? '' : b('album', '앨범', icon('album'))}${b(Couple.is(K()) ? 'money' : 'tips', '꿀팁', icon('tips'))}${b('more', '더보기', icon('more'))}</div>`;
 }
-const typesFor = k => Me.is(k) ? Me.LOGS : Couple.is(k) ? Couple.LOGS : Pet.isPet(k) ? Pet.LOGS[k.kind] : k.born ? Care.BORN : Care.WAIT;
+const typesFor = k => Plant.is(k) ? Plant.LOGS : Me.is(k) ? Me.LOGS : Couple.is(k) ? Couple.LOGS : Pet.isPet(k) ? Pet.LOGS[k.kind] : k.born ? Care.BORN : Care.WAIT;
 const typeBtn = (t, act) => `<button type="button" data-act="${act}" data-t="${t}" style="--c:${Care.TYPES[t].c}">${icon(t)}<span>${Care.TYPES[t].name}</span></button>`;
 const quickRow = k => `<div class="quick"><button class="round" data-act="planlog" aria-label="예정 일정 넣기">${icon('cal')}</button><div class="pill">${typesFor(k).map(t => typeBtn(t, 'log')).join('')}</div></div>`;
 function logRow(l) {
@@ -99,7 +103,7 @@ function timeline(k) {
 }
 // 홈에서는 한 줄로 줄인 얼굴 사진 미션
 function missionStrip(k) {
-  const t = today(), n = dayNo(k, t); if (!k.born || n < 1 || Me.is(k) || Couple.is(k)) return '';
+  const t = today(), n = dayNo(k, t); if (!k.born || n < 1 || Me.is(k) || Couple.is(k) || Plant.is(k)) return '';
   const f = facesOf(k).find(x => x.date === t);
   return `<div class="strip mis"><button class="fc ${f ? 'on' : ''}" ${f ? `data-act="face" data-id="${f.id}" aria-label="오늘 찍은 얼굴 사진"` : `data-act="faceask" data-d="${t}" aria-label="얼굴 사진 넣기"`}>${f ? `<img ${pic(f.id, 1)} alt="">` : icon('cam')}</button><button class="tx" data-tab="grow"><b>${f ? `${n}일차 사진을 찍었어요` : `${n}일차 ${Couple.is(k) ? '우리' : '얼굴'} 사진 찍기`}</b><em>오늘의 미션.${nextDay(k)}</em></button>${f ? icon('right', 's') : `<button class="btn" data-act="faceadd" data-d="${t}" data-cam="1">찍기</button>`}</div>`;
 }
@@ -108,7 +112,7 @@ function home() {
   const strip = !k.born && today() >= k.birth ? `<div class="notice hot"><b>예정일이 되었어요. 아기가 태어났나요?</b><div class="row"><button class="btn main" data-act="born">생일 넣기</button></div></div>`
     : first ? `<details class="acc" ${localStorage.getItem('baby-acc-vax') === '0' ? '' : 'open'}><summary>${icon('shield')}<b>${Me.is(k) ? '올해 챙길 검진' : Couple.is(k) ? '다가오는 기념일' : '지금 받을 것'} ${n}개</b>${icon('down', 's')}</summary><div class="list">${a.open.map(itemRow).join('')}</div><button class="accall" data-act="vaxnow">전체 일정 보기${icon('right', 's')}</button></details>` : '';
   const ev = a.events.filter(e => !(e.course && e.date === today() && Couple.is(k))).map(e => `<button class="strip" data-act="${e.course ? 'courseview' : 'event'}" data-id="${e.id}">${icon('cal')}<span><b>${esc(e.title)}</b><em>${e.date === today() ? '오늘' : '내일'}${e.time ? ' ' + Care.clock(e.time) : ''}</em></span>${icon('right', 's')}</button>`).join('');
-  return inAppCard() + syncCard() + quickRow(k) + (k.born ? '' : hero()) + growCar(k) + `<div class="stack">${strip}${ev}${missionStrip(k)}</div>` + (k.born ? '' : mission()) + (Couple.is(k) ? `<div class="stack">${courseCard(k)}${rdcCard()}</div>` : '') + grapeCard(k) + `<section class="logs">${timeline(k)}</section>` + loginCard();
+  return inAppCard() + syncCard() + quickRow(k) + (k.born ? '' : hero()) + growCar(k) + `<div class="stack">${Plant.is(k) ? plantCard(k) : ''}${strip}${ev}${missionStrip(k)}</div>` + (k.born ? '' : mission()) + (Couple.is(k) ? `<div class="stack">${courseCard(k)}${rdcCard()}</div>` : '') + grapeCard(k) + `<section class="logs">${timeline(k)}</section>` + loginCard();
 }
 
 // 홈 위쪽: 성장 앨범 사진을 날짜 순서로 옆으로 넘기며 보여 준다
@@ -164,9 +168,9 @@ function reportDlg(d) {
   ${r.total ? `<div class="rgrid">${k.born && !k.kind ? cell('bottle', '수유', r.feeds + '회', r.ml ? `젖병 ${r.ml}ml` : '') + cell('diaper', '기저귀', r.diaper + '회', r.diaper ? `소변 ${r.pee} 대변 ${r.poo}` : '') + cell('sleep', '수면', r.sleep ? Care.hm(r.sleep) : '-') + cell('food', '이유식', r.food + '회') + (r.temp ? cell('temp', '최고 체온', r.temp + '℃') : '') : typesFor(k).map(t => cell(t, Care.TYPES[t].name, logsOf(k).filter(l => l.date === day && l.type === t && l.done).length + '회')).join('')}</div>` : '<p class="empty">이날은 기록이 없어요.</p>'}</form>`);
 }
 // 수첩 목록: 종류별로 묶고, 아기와 반려동물은 그 종류 안에서 더할 수 있다. 새 종류는 오른쪽 위 +로 만든다.
-const KCAT = [['baby', '아기', 'baby', '쌍둥이·형제 더하기', 'addkid'], ['pet', '반려동물', 'paw', '반려동물 더하기', 'addpet'], ['couple', '연애', 'heart'], ['me', '개인', 'user']];
-const kcat = k => Pet.isPet(k) ? 'pet' : Couple.is(k) ? 'couple' : Me.is(k) ? 'me' : 'baby';
-const kidRow = k => `<div class="kidrow"><button type="button" data-act="pickkid" data-id="${k.id}" ${k.id === K().id ? 'aria-current="true"' : ''}>${face(k)}<span><b>${esc(k.name)}</b><em>${Me.is(k) ? '' : Couple.is(k) ? '' : Pet.isPet(k) ? Pet.KINDS[k.kind] + (k.sex ? ' ' + Pet.SEX[k.sex] : '') + ', ' : k.sex ? Family.SEX[k.sex] + ', ' : k.born ? '' : '성별 모름, '}${ageLine(k)}</em></span></button><button type="button" class="btn" data-act="kidedit" data-id="${k.id}">고치기</button></div>`;
+const KCAT = [['baby', '아기', 'baby', '쌍둥이·형제 더하기', 'addkid'], ['pet', '반려동물', 'paw', '반려동물 더하기', 'addpet'], ['couple', '연애', 'heart'], ['me', '개인', 'user'], ['plant', '식물', 'leaf', '식물 더하기', 'addplant']];
+const kcat = k => Plant.is(k) ? 'plant' : Pet.isPet(k) ? 'pet' : Couple.is(k) ? 'couple' : Me.is(k) ? 'me' : 'baby';
+const kidRow = k => `<div class="kidrow"><button type="button" data-act="pickkid" data-id="${k.id}" ${k.id === K().id ? 'aria-current="true"' : ''}>${face(k)}<span><b>${esc(k.name)}</b><em>${Me.is(k) ? '' : Plant.is(k) ? (Plant.PLANTS[k.plant] ? Plant.PLANTS[k.plant].name + ', ' : '') : Couple.is(k) ? '' : Pet.isPet(k) ? Pet.KINDS[k.kind] + (k.sex ? ' ' + Pet.SEX[k.sex] : '') + ', ' : k.sex ? Family.SEX[k.sex] + ', ' : k.born ? '' : '성별 모름, '}${ageLine(k)}</em></span></button><button type="button" class="btn" data-act="kidedit" data-id="${k.id}">고치기</button></div>`;
 const kidsDlg = () => openDlg(`<form data-form="none"><div class="row between"><h2>수첩</h2>${ONLY ? '' : `<button type="button" class="sq" data-act="newcat" aria-label="새 수첩 만들기">${icon('plus')}</button>`}</div>${KCAT.filter(c => !ONLY || c[0] === ONLY).map(([c, n, , add, act]) => { const l = db.kids.filter(k => kcat(k) === c); return l.length ? `<h3 class="vcat">${n} 수첩</h3><div class="list">${l.map(kidRow).join('')}</div>${add ? `<button type="button" class="btn" data-act="${act}">${add}</button>` : ''}` : ''; }).join('')}</form>`);
 // 새 수첩 종류 고르기. 이미 있는 종류는 고를 수 없다.
 const newCatDlg = () => openDlg(`<form data-form="none"><h2>어떤 수첩을 만들까요?</h2><div class="picks">${KCAT.map(([c, n, ic]) => { const has = db.kids.some(k => kcat(k) === c); return `<button type="button" data-act="mkcat" data-c="${c}" ${has ? 'disabled' : ''}>${icon(ic, 'xl')}<b>${n} 수첩</b><span>${has ? '이미 있어요' : '새로 만들기'}</span></button>`; }).join('')}</div></form>`);
@@ -174,10 +178,10 @@ const newCatDlg = () => openDlg(`<form data-form="none"><h2>어떤 수첩을 만
 /* ── 더보기 ── */
 function more() {
   const it = (i, t, s, at) => `<button class="menu" ${at}><span class="lic">${icon(i)}</span><span><b>${t}</b><em>${s}</em></span>${icon('right', 's')}</button>`;
-  const pet = Pet.isPet(K()), cp = Couple.is(K()), me = Me.is(K());
-  return accountCard() + `<section class="menus"><h3>${me ? '개인 수첩' : cp ? '연애' : pet ? '반려동물' : '아기'}</h3>${me ? (Me.isSolo(K()) ? '' : it('heart', growName(), '매일 사진 한 장', 'data-tab="grow"')) + it('shield', '건강검진', '나이와 성별에 맞는 국가검진', 'data-tab="vax"') + it('tips', '재테크·여행', '돈 관리와 여행 추천', 'data-tab="money"') : (cp ? '' : it('heart', growName(), '매일 얼굴 사진과 성장 영상', 'data-tab="grow"'))}${me ? '' : cp ? it('cal', '기념일', '100일, 주년 챙기기', 'data-tab="vax"') + it('visit', '데이트 명소', '지역별 명소와 행사', 'data-tab="money"') : pet ? it('shield', '접종·건강', '접종, 검진, 예방약 일정', 'data-tab="vax"') + it('hospital', '동물병원 찾기', '카카오맵에서 가까운 동물병원', 'data-act="vethosp"') : it('shield', '접종·검진', '전체 일정과 완료 기록', 'data-tab="vax"') + it('hospital', '인근 병원', '가까운 소아청소년과와 보건소', 'data-act="hospitals"')}${it('paw', '수첩 더하기', '아기, 반려동물, 연애, 개인 수첩을 더 만들어요', 'data-act="kids"')}${it('bell', '캘린더에 넣기', '일정을 캘린더 파일로 받기', 'data-act="ics"')}</section>
+  const pet = Pet.isPet(K()), cp = Couple.is(K()), me = Me.is(K()), pl = Plant.is(K());
+  return accountCard() + `<section class="menus"><h3>${pl ? '식물' : me ? '개인 수첩' : cp ? '연애' : pet ? '반려동물' : '아기'}</h3>${pl ? it('tips', '관리법·키우기 팁', '물 주기, 햇빛, 계절 팁', 'data-tab="tips"') + it('heart', growName(), '자라는 모습을 사진으로', 'data-tab="grow"') : me ? (Me.isSolo(K()) ? '' : it('heart', growName(), '매일 사진 한 장', 'data-tab="grow"')) + it('shield', '건강검진', '나이와 성별에 맞는 국가검진', 'data-tab="vax"') + it('tips', '재테크·여행', '돈 관리와 여행 추천', 'data-tab="money"') : (cp ? '' : it('heart', growName(), '매일 얼굴 사진과 성장 영상', 'data-tab="grow"'))}${me || pl ? '' : cp ? it('cal', '기념일', '100일, 주년 챙기기', 'data-tab="vax"') + it('visit', '데이트 명소', '지역별 명소와 행사', 'data-tab="money"') : pet ? it('shield', '접종·건강', '접종, 검진, 예방약 일정', 'data-tab="vax"') + it('hospital', '동물병원 찾기', '카카오맵에서 가까운 동물병원', 'data-act="vethosp"') : it('shield', '접종·검진', '전체 일정과 완료 기록', 'data-tab="vax"') + it('hospital', '인근 병원', '가까운 소아청소년과와 보건소', 'data-act="hospitals"')}${it('paw', '수첩 더하기', pl ? '식물을 더 넣어요' : '아기, 반려동물, 연애, 개인, 식물 수첩을 더 만들어요', 'data-act="kids"')}${it('bell', '캘린더에 넣기', '일정을 캘린더 파일로 받기', 'data-act="ics"')}</section>
   <section class="menus"><h3>${me ? '초대받은 곳' : cp ? '함께' : '가족'}</h3>${me ? '' : it('diary', '함께 쓰기 초대', cp ? '연인과 같은 수첩을 같이 기록해요' : '아빠·엄마와 같은 수첩을 같이 기록해요', 'data-act="invite" data-role="editor"') + it('heart', '보기만 초대', cp ? '친구가 일기와 앨범을 보고 댓글을 달아요' : '할머니·이모가 일기와 앨범을 보고 댓글을 달아요', 'data-act="invite" data-role="viewer"')}${it('chat', '초대 링크로 들어가기', '받은 초대 링크를 붙여 넣어요', 'data-act="pastejoin"')}${it('visit', '놀러가기', visits.length ? `초대받은 집 ${visits.length}곳` : '보기만 초대를 받은 집에 놀러 가요', 'data-act="visits"')}${bound && !me ? it(cp ? 'heart' : pet ? 'paw' : 'baby', cp ? '함께하는 사람' : '가족 수첩 보기', `${esc(K().name)} 수첩을 함께 보는 사람`, 'data-act="family"') : ''}${me ? '' : it('gear', '내 별명', myNick(kcat(K())) ? esc(myNick(kcat(K()))) : '아직 정하지 않았어요', 'data-act="nick"')}</section>
-  <section class="menus"><h3>앱</h3>${it('heart', '카카오톡으로 공유하기', '디데이나 앱 소개 보내기', 'data-act="sharek"')}${it('gear', '설정', '수첩 정보, 지역, 백업', 'data-act="settings"')}</section><p class="sub">${me ? '건강검진은 국민건강보험공단 국가건강검진 기준이에요. 재테크와 여행 내용은 참고용이에요.' : cp ? '' : pet ? '반려동물 일정은 국내 동물병원에서 흔히 쓰는 순서예요. 실제 접종은 동물병원 안내를 먼저 따르세요.' : '질병관리청 표준예방접종일정표(2026) 기준이에요. 실제 접종은 병원 안내를 먼저 따르세요.'} 버전 ${APP_VERSION}</p>`;
+  <section class="menus"><h3>앱</h3>${it('heart', '카카오톡으로 공유하기', '디데이나 앱 소개 보내기', 'data-act="sharek"')}${it('gear', '설정', '수첩 정보, 지역, 백업', 'data-act="settings"')}</section><p class="sub">${pl ? '식물 관리법은 참고용이에요. 날짜보다 흙과 잎 상태를 먼저 보세요.' : me ? '건강검진은 국민건강보험공단 국가건강검진 기준이에요. 재테크와 여행 내용은 참고용이에요.' : cp ? '' : pet ? '반려동물 일정은 국내 동물병원에서 흔히 쓰는 순서예요. 실제 접종은 동물병원 안내를 먼저 따르세요.' : '질병관리청 표준예방접종일정표(2026) 기준이에요. 실제 접종은 병원 안내를 먼저 따르세요.'} 버전 ${APP_VERSION}</p>`;
 }
 // 들어온 곳(홈, 더보기 …)으로 돌아간다
 const backRow = (t, to) => `<div class="backrow"><button data-tab="${to || (subFrom && subFrom.tab) || 'more'}" data-back="1" aria-label="뒤로">${icon('left')}</button><h2>${t}</h2></div>`;

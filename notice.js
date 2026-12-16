@@ -7,7 +7,10 @@
   function build(db, S, today) {
     const out = [], hour = pad(db.hour == null ? 9 : db.hour) + ':00', leads = [...new Set(db.leads || [])].filter(n => n > 0), many = db.kids.length > 1;
     const add = (k, subject, kind, date, time, title, body, limit, ref) => out.push({ id: `${subject}:${kind}:${date}`, subject, kid: k ? k.id : '', date, time, title: many && k ? `${k.name} ${title}` : title, body, limit, ref });
+    const PL = root.Plant || (typeof require !== 'undefined' ? require('./plant.js') : null);
     db.kids.forEach(k => {
+      // 식물: 다음 물 줄 날(지났으면 오늘) 아침에 알린다. 물을 주면 다음 날짜로 다시 잡힌다.
+      if (PL && PL.is(k)) { const w = PL.water(k, db.logs, today), d = w.due < today ? today : w.due; add(k, `${k.id}:water`, 'water', d, hour, '물 줄 날이에요', `${k.name}: 흙이 말랐는지 보고 물을 주세요`, S.addDays(d, 7), { type: 'water' }); return; }
       const since = k.since || today, put = (subject, kind, date, title, body, limit, ref) => { if (date >= since && date <= limit) add(k, subject, kind, date, hour, title, body, limit, ref); };
       if (!k.born) {
         // 예정일은 정해진 날이 아니므로 접종 대신 만나는 날만 알린다.
@@ -66,11 +69,12 @@
     if (!due.length) return null;
     return { ids: due.map(n => n.id), title: due.length === 1 ? name(due[0]) : `알림 ${due.length}개가 있어요`, body: due.length === 1 ? due[0].body : due.slice(0, 4).map(name).join('\n') + (due.length > 4 ? `\n외 ${due.length - 4}개` : '') };
   }
-  const LOG = { diaper: '기저귀', bottle: '젖병수유', breast: '모유수유', sleep: '수면', food: '이유식', hospital: '병원', bath: '목욕', play: '놀이', med: '약', temp: '체온', kick: '태동', meal: '밥', walk: '산책', potty: '배변', groom: '미용·손질', dateout: '데이트', gift: '선물', trip: '여행', workout: '운동', spend: '지출', weight: '체중', memo: '메모' };
+  const LOG = { water: '물 주기', feed: '영양제', repot: '분갈이', diaper: '기저귀', bottle: '젖병수유', breast: '모유수유', sleep: '수면', food: '이유식', hospital: '병원', bath: '목욕', play: '놀이', med: '약', temp: '체온', kick: '태동', meal: '밥', walk: '산책', potty: '배변', groom: '미용·손질', dateout: '데이트', gift: '선물', trip: '여행', workout: '운동', spend: '지출', weight: '체중', memo: '메모' };
   const logName = t => LOG[t] || '기록';
   const title = n => n.ref.type === 'log' ? n.title.replace('LOG', `${logName(n.ref.log)} 시간이에요`) : n.title;
-  // 육아 전용 앱: 아기 수첩(kind 없음)과 그 일정·기록만 남긴다. 수첩을 정하지 않은 일정도 남긴다.
-  const only = db => { const ids = new Set(db.kids.filter(k => !k.kind).map(k => k.id)), mine = x => !x.kid || ids.has(x.kid); return Object.assign({}, db, { kids: db.kids.filter(k => ids.has(k.id)), events: (db.events || []).filter(mine), logs: (db.logs || []).filter(mine) }); };
+  // 전용 앱(육아·식물): 그 종류의 수첩과 그 일정·기록만 남긴다. 수첩을 정하지 않은 일정도 남긴다.
+  const catOf = k => !k.kind ? 'baby' : k.kind === 'dog' || k.kind === 'cat' ? 'pet' : k.kind;
+  const only = (db, cat) => { const ids = new Set(db.kids.filter(k => catOf(k) === (cat || 'baby')).map(k => k.id)), mine = x => !x.kid || ids.has(x.kid); return Object.assign({}, db, { kids: db.kids.filter(k => ids.has(k.id)), events: (db.events || []).filter(mine), logs: (db.logs || []).filter(mine) }); };
   const out = { REM, build, only, active, wakes, message, logName, title, at };
   if (typeof module !== 'undefined' && module.exports) module.exports = out; else root.Notice = out;
 })(this);

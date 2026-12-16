@@ -1,7 +1,7 @@
 /* 알림 화면과 휴대폰 알림 켜기 */
 const PUSH_URL = 'https://baby-notebook-push.baby-calendar.workers.dev'; // 비어 있으면 휴대폰 알림 단추가 나오지 않는다
 let bellSeen = new Set(); try { bellSeen = new Set(JSON.parse(localStorage.getItem('baby-seen') || '[]')); } catch { }
-const noticeList = () => Notice.build(ONLY ? Notice.only(db) : db, S, today());
+const noticeList = () => Notice.build(ONLY ? Notice.only(db, ONLY) : db, S, today());
 const bellNow = () => Notice.active(noticeList(), nowText());
 const bellNew = () => bellNow().some(n => !bellSeen.has(n.id));
 const push = { state: 'off', sub: null, key: '', last: '' };

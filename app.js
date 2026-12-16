@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.38.8';
+const APP_VERSION = '0.39.0';
 const S = Schedule, $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -12,7 +12,7 @@ const TYPE = { vaccine: '예방접종', check: '건강검진', oral: '구강검�
 const SIDO = Regions.SIDO.map(s => s.name);
 
 const fresh = () => ({ v: 1, kids: [Family.newKid('k1', { birth: today(), options: Object.assign({}, S.DEFAULT_OPTIONS) })], cur: 'k1', sido: '', sigungu: '', leads: [7, 1], hour: 9, events: [], diary: [], photos: [], faces: [], logs: [], exports: 0 });
-const K = () => { const l = ONLY && db.kids.some(k => !k.kind) ? db.kids.filter(k => !k.kind) : db.kids; return l.find(k => k.id === db.cur) || l[0]; };
+const K = () => { const l = ONLY && db.kids.some(k => kcat(k) === ONLY) ? db.kids.filter(k => kcat(k) === ONLY) : db.kids; return l.find(k => k.id === db.cur) || l[0]; };
 const kidOf = id => db.kids.find(k => k.id === id) || K();
 // many: 지금 보는 수첩과 같은 종류가 둘 이상(쌍둥이, 여러 마리). manyAll: 수첩이 둘 이상(빼기, 고르기)
 const catKids = () => db.kids.filter(k => kcat(k) === kcat(K()));
@@ -110,7 +110,7 @@ function pickFiles(o, done) {
   if (o.busy) { const back = () => { if (picker === i) { clearTimeout(busyWait); busyWait = setTimeout(() => { if (picker === i) busy(o.busy, '휴대폰이 사진과 동영상을 준비하고 있어요. 잠시 기다려 주세요'); }, 300); } }; window.addEventListener('focus', back, { once: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden) back(); }, { once: true }); }
 }
 const isPet = k => Pet.isPet(k);
-const items = (k = K()) => (isPet(k) ? Pet.build(k.kind, k.birth, k.records, { since: k.since, today: today() }) : Couple.is(k) ? Couple.build(k.birth, k.records, { since: k.since }) : Me.is(k) ? Me.build(k.birth, k.sex, k.records, { today: today() }) : S.build(k.birth, k.options, k.records)).map(i => Object.assign(i, { kid: k.id }));
+const items = (k = K()) => (Plant.is(k) ? [] : isPet(k) ? Pet.build(k.kind, k.birth, k.records, { since: k.since, today: today() }) : Couple.is(k) ? Couple.build(k.birth, k.records, { since: k.since }) : Me.is(k) ? Me.build(k.birth, k.sex, k.records, { today: today() }) : S.build(k.birth, k.options, k.records)).map(i => Object.assign(i, { kid: k.id }));
 // 달력은 지금 보는 수첩과 같은 종류만(아기끼리, 반려동물끼리)
 const sameCat = x => { const k = x.kid && db.kids.find(y => y.id === x.kid); return x.kid ? Boolean(k) && kcat(k) === kcat(K()) : true; };
 const schedName = () => ({ baby: '접종·검진', pet: '접종·건강', couple: '기념일', me: '건강검진' })[kcat(K())];
@@ -256,8 +256,8 @@ function hero() {
 /* ── 달력 ── */
 // 그날의 일정 [접종·검진, 내 일정]과 완료 개수
 function dayList(d, all) {
-  const its = all.filter(i => (i.done || i.appt || i.start) === d), evs = db.events.filter(e => e.date === d && sameCat(e)).sort((a, b) => (a.time || '') < (b.time || '') ? -1 : 1);
-  return { its, evs, total: its.length + evs.length, done: its.filter(i => i.done).length + evs.filter(e => e.done).length, diary: db.diary.filter(x => x.date === d && sameCat(x)) };
+  const lg = kcat(K()) === 'plant' ? db.logs.filter(l => l.date === d && sameCat(l)) : [], its = all.filter(i => (i.done || i.appt || i.start) === d), evs = db.events.filter(e => e.date === d && sameCat(e)).sort((a, b) => (a.time || '') < (b.time || '') ? -1 : 1);
+  return { lg, its, evs, total: lg.length + its.length + evs.length, done: lg.filter(l => l.done).length + its.filter(i => i.done).length + evs.filter(e => e.done).length, diary: db.diary.filter(x => x.date === d && sameCat(x)) };
 }
 function calendar() {
   const [y, m] = month.split('-').map(Number), first = month + '-01', n = new Date(Date.UTC(y, m, 0)).getUTCDate(), all = famItems(), t = today();
@@ -268,7 +268,7 @@ function calendar() {
   }
   const s = dayList(sel, all), [, sm, sd] = sel.split('-').map(Number), who = id => many() ? (id ? kidOf(id).name : '모두') : '';
   const row = (on, check, open, title, sub, chip, del) => `<div class="${on ? 'on' : ''}"><button class="ckb" ${check}><i>${on ? '✓' : ''}</i></button><button class="tx" ${open}><b>${title}</b>${sub ? `<span class="sub">${sub}</span>` : ''}</button><span class="chip">${chip}</span>${del}</div>`;
-  const list = s.its.map(i => { const at = `data-act="item" data-id="${i.id}" data-kid="${i.kid}"`; return row(i.done, at + ` aria-label="${esc(i.title)} 받은 날 적기"`, at, esc(i.title), [who(i.kid), i.done ? '완료' : i.appt ? '예약' : i.start === i.end ? '' : `${kd(i.end)}까지`].filter(Boolean).map(esc).join(', '), TYPE[i.type], '<span></span>'); }).join('')
+  const list = s.lg.map(l => { const at = `data-act="editlog" data-id="${l.id}"`; return row(l.done, at + ` aria-label="${(Care.TYPES[l.type] || Care.TYPES.memo).name} 고치기"`, at, (Care.TYPES[l.type] || Care.TYPES.memo).name, [who(l.kid), Care.clock(l.time)].filter(Boolean).map(esc).join(', '), '기록', ''); }).join('') + s.its.map(i => { const at = `data-act="item" data-id="${i.id}" data-kid="${i.kid}"`; return row(i.done, at + ` aria-label="${esc(i.title)} 받은 날 적기"`, at, esc(i.title), [who(i.kid), i.done ? '완료' : i.appt ? '예약' : i.start === i.end ? '' : `${kd(i.end)}까지`].filter(Boolean).map(esc).join(', '), TYPE[i.type], '<span></span>'); }).join('')
     + s.evs.map(e => row(e.done, `data-act="evdone" data-id="${e.id}" aria-label="${esc(e.title)} 완료 표시" aria-pressed="${Boolean(e.done)}"`, `data-act="${e.course ? 'courseview' : 'event'}" data-id="${e.id}"`, esc(e.title), [who(e.kid), e.time].filter(Boolean).map(esc).join(', '), '내 일정', `<button class="del" data-act="evdel" data-id="${e.id}" aria-label="${esc(e.title)} 지우기">×</button>`)).join('');
   return `<section class="stack" style="gap:12px"><div class="calhead"><button data-act="mon" data-n="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m}월</h2><button data-act="mon" data-n="1" aria-label="다음 달">›</button></div>
     <div class="cal">${cells}</div><p class="sub">칸의 숫자는 그날 완료한 개수 / 전체 개수예요. 초록색 칸은 모두 마친 날, 분홍 점은 일기를 쓴 날이에요.</p></section>
@@ -309,6 +309,7 @@ function aiBox(kind, title, desc, label) {
   return `<div class="notice"><b>${title}</b><p class="sub">${desc}${d ? ` 마지막 확인 ${kd(new Date(d.checkedAt).toLocaleDateString('sv-SE'))}.` : ''}</p>${e ? `<p>${esc(e)}</p>` : ''}<div class="row"><button class="btn main" data-act="ai" data-k="${kind}" ${b || !ai ? 'disabled' : ''}>${b ? '찾는 중이에요. 1~3분 걸려요' : d ? '다시 찾기' : label}</button></div></div>`;
 }
 function tips() {
+  if (Plant.is(K())) return plantTips();
   if (isPet(K())) return petTips();
   if (Couple.is(K())) return coupleTips();
   if (Me.is(K())) return meTips();
@@ -837,7 +838,7 @@ async function fillGu(keep) {
 document.addEventListener('change', ev => { if (ev.target.id === 'nearSido' || ev.target.id === 'nearGu') { const box = ev.target.closest('section'), s = $('#nearSido').value; nearAt = { sido: s, sigungu: ev.target.id === 'nearGu' ? $('#nearGu').value : '' }; nearOther = true; spot = null; fillNear(box, Number(ev.target.dataset.n)); return; } if (ev.target.id === 'rSido') fillGu(''); if (ev.target.id === 'cashOnly') { cashOnly = ev.target.checked; render(); } });
 // 지역을 아직 안 정했으면 앱을 켤 때 한 번 안내한다.
 function askLocationOnce() {
-  if (!started || db.sido || dlg.open || isPet(K())) return;
+  if (!started || db.sido || dlg.open || isPet(K()) || Plant.is(K()) || ONLY === 'plant') return;
   try { if (sessionStorage.getItem('baby-loc')) return; sessionStorage.setItem('baby-loc', '1'); } catch { }
   locateIntro();
 }
@@ -863,6 +864,8 @@ function render() {
   $('#top').hidden = $('nav').hidden = !started; document.body.classList.toggle('on', started);
   if (!started) { $('#main').className = 'stack tab-' + tab; $('#main').innerHTML = join ? joinView() : handoff ? handoffView(handoff === 'google') : tab === 'visit' && vis ? visitView() : visits.length && !ob.mine ? visitsView() : onboard(); return; }
   if (join) { $('#top').hidden = $('nav').hidden = true; document.body.classList.remove('on'); $('#main').className = 'stack'; $('#main').innerHTML = joinView(); scrollTo(0, 0); return; }
+  // 전용 앱인데 그 종류의 수첩이 아직 없으면(다른 수첩만 쓰던 사람) 먼저 하나 만들게 한다
+  if (ONLY === 'plant' && !db.kids.some(k => kcat(k) === 'plant')) { $('#top').hidden = $('nav').hidden = true; $('#main').className = 'stack'; $('#main').innerHTML = `<section class="ob"><div class="obmid"><div class="ring">${document.querySelector('#plantFace').innerHTML}</div><h1>우리 식물 수첩</h1><p>키우는 식물을 등록하면<br>물 줄 날에 알려 드려요</p></div><button class="btn main big" data-act="addplant">식물 등록하기</button></section>`; return; }
   $('#top').innerHTML = topBar(); $('nav').innerHTML = navBar();
   const q = $('#main .pill'), qx = q ? q.scrollLeft : 0, mt = $('#main .mtabs'), mx = mt ? mt.scrollLeft : 0;
   const opened = [...document.querySelectorAll('#main details[open]')].map(x => x.dataset.key || 'all');
@@ -1333,9 +1336,13 @@ async function moreActs(act, b, id) {
   else if (act === 'dropkid') b.closest('[data-kidbox]').remove();
   else if (act === 'evdone') await save(x => { const e = x.events.find(y => y.id === id); if (e) e.done = !e.done; });
   else if (act === 'evdel') { if (d.sure !== '1') { d.sure = '1'; b.textContent = '지우기'; } else if (await save(x => { x.events = x.events.filter(y => y.id !== id); })) toast('일정을 지웠어요'); }
-  else if (act === 'kidedit') isPet(kidOf(id)) ? petDlg(id) : Couple.is(kidOf(id)) ? coupleDlg(id) : Me.is(kidOf(id)) ? meDlg(id) : kidDlg(id);
+  else if (act === 'kidedit') Plant.is(kidOf(id)) ? plantDlg(id) : isPet(kidOf(id)) ? petDlg(id) : Couple.is(kidOf(id)) ? coupleDlg(id) : Me.is(kidOf(id)) ? meDlg(id) : kidDlg(id);
   else if (act === 'addkid') addKidDlg();
   else if (act === 'addpet') addPetDlg();
+  else if (act === 'addplant') plantDlg();
+  else if (act === 'water') waterNow();
+  else if (act === 'plantpick') plantPick(Number(d.i));
+  else if (act === 'plantid') pickFiles({ accept: PHOTO_ONLY, capture: 'environment' }, ([f]) => plantIdentify(f));
   else if (act === 'addcouple') coupleDlg();
   else if (act === 'newcat') newCatDlg();
   else if (act === 'nmap') openNmap(d.q);
@@ -1371,14 +1378,14 @@ async function moreActs(act, b, id) {
   else if (act === 'grapeok') openDlg(`<form data-form="grape"><h2>정말 성공하셨나요?</h2><p><b>${esc(missionNow(K()))}</b></p><p class="sub">네를 누르면 포도 한 알을 채워요.</p><div class="row"><button class="btn main" value="ok">네</button><button type="button" class="btn" data-act="close">아니요</button></div></form>`);
   else if (act === 'grapenext') await save(x => { const k = x.kids.find(y => y.id === K().id); k.grape = Object.assign(grapeOf(k), { mi: grapeOf(k).mi + 1 }); });
   else if (act === 'grapeown') openDlg(`<form data-form="grapeown"><h2>${missionNow(K()) ? '미션 바꾸기' : '미션 쓰기'}</h2><label class="f">미션<input name="m" required maxlength="40" value="${esc(missionNow(K()))}" autocomplete="off" placeholder="예: 둘만의 암호 만들기"></label><p class="sub">쓴 미션은 이 수첩을 함께 쓰는 사람만 볼 수 있어요.</p>${acts()}</form>`);
-  else if (act === 'mkcat') ({ baby: addKidDlg, pet: addPetDlg, couple: () => coupleDlg(), me: () => meDlg() })[d.c]();
+  else if (act === 'mkcat') ({ baby: addKidDlg, pet: addPetDlg, couple: () => coupleDlg(), me: () => meDlg(), plant: () => plantDlg() })[d.c]();
   else if (act === 'addme') meDlg();
   else if (act === 'vethosp') window.open('https://map.kakao.com/?q=' + encodeURIComponent('동물병원'), '_blank', 'noopener');
   else if (act === 'grow') { tab = 'grow'; render(); scrollTo(0, 0); }
   else if (act === 'external') location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname);
   else if (act === 'handoffnew') { handoff = ''; render(); }
   else if (act === 'obstep') { ob.step = d.s; render(); scrollTo(0, 0); }
-  else if (act === 'obpick') { ob.born = d.b === '1'; ob.step = d.b === 'pet' ? 'pet' : d.b === 'couple' ? 'couple' : d.b === 'me' ? 'me' : 'form'; ob.photo = {}; render(); scrollTo(0, 0); }
+  else if (act === 'obpick') { ob.born = d.b === '1'; ob.step = d.b === 'plant' ? 'plant' : d.b === 'pet' ? 'pet' : d.b === 'couple' ? 'couple' : d.b === 'me' ? 'me' : 'form'; ob.photo = {}; render(); scrollTo(0, 0); }
   else if (act === 'obphoto') pickAvatar(bl => { ob.photo[d.i] = bl; const s = document.querySelector(`[data-kidbox="${d.i}"] .av`); if (s) s.innerHTML = `<img src="${URL.createObjectURL(bl)}" alt="">`; });
   else if (act === 'avatar') pickAvatar(bl => setAvatar(id, bl));
   else if (act === 'avatardel') { const old = kidOf(id).photo; if (await save(x => { x.kids.find(k => k.id === id).photo = ''; })) { api('/api/photos/' + old, { method: 'DELETE' }).catch(() => { }); kidDlg(id); } }
@@ -1610,6 +1617,7 @@ document.addEventListener('submit', async ev => {
       else ok = await save(d => { d.kids.push(kid); d.cur = nid; });
     }
   }
+  if (['plantstart', 'addplant', 'plant'].includes(kind)) ok = await savePlant(kind, id, v);
   if (['petstart', 'addpet', 'pet'].includes(kind)) {
     const bad = petDateProblem(v.birth); if (bad) return toast(bad);
     const p = { kind: v.kind, name: (v.name || '').trim(), birth: v.birth, sex: v.sex || '', born: true, time: '' };
@@ -1699,7 +1707,7 @@ async function load() { const s = await api('/api/state'); rev = s.rev; db = Obj
     if (local && bound && started) famPull();
     if (local) { waitPoll(); famRestore(); famCredsSave(); } // 카카오로 로그인해 둔 사람은 들어가 있는 가족 수첩과 놀러 갈 집을 다시 맞춘다 // 새 기기에서 로그인하면 들어가 있던 가족 수첩을 다시 연다
     hideSplash(); if (local) { checkAuth(); if (!soc) resumeSocial(); }
-    const bell = new URLSearchParams(location.search).has('alerts'), talkId = new URLSearchParams(location.search).get('talk'); if (bell || talkId) history.replaceState(null, '', location.pathname + (ONLY ? '?only=baby' : ''));
+    const bell = new URLSearchParams(location.search).has('alerts'), talkId = new URLSearchParams(location.search).get('talk'); if (bell || talkId) history.replaceState(null, '', location.pathname + (ONLY ? '?only=' + ONLY : ''));
     if (talkId && local) setTimeout(() => talkOpen(talkId), 500);
     if (bell && started) setTimeout(alertsDlg, 1500);
     if (local && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

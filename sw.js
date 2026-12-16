@@ -1,7 +1,7 @@
 // 수정할 때 CACHE와 index.html의 APP_VERSION을 함께 올린다.
-const CACHE = 'baby-notebook-v0.38.8';
-const FILES = ['./', 'index.html', 'schedule.js', 'pet.js', 'couple.js', 'me.js', 'base-benefits.js', 'base-tips.js', 'local.js', 'regions.js', 'family.js', 'hospitals.js', 'drive.js', 'login.js', 'share.js', 'icons.js', 'care.js', 'album.js', 'notice.js', 'bell.js', 'swipe.js', 'media.js', 'viewer.js', 'sync.js', 'home.js', 'onboard.js', 'app.js', 'app.css', 'manifest.webmanifest', 'manifest-baby.webmanifest', 'icon-baby-192.png', 'apple-touch-icon-baby.png', 'icon-192.png', 'apple-touch-icon.png'];
-importScripts('schedule.js', 'pet.js', 'couple.js', 'me.js', 'family.js', 'local.js', 'notice.js');
+const CACHE = 'baby-notebook-v0.39.0';
+const FILES = ['./', 'index.html', 'schedule.js', 'pet.js', 'plant.js', 'plantui.js', 'couple.js', 'me.js', 'base-benefits.js', 'base-tips.js', 'local.js', 'regions.js', 'family.js', 'hospitals.js', 'drive.js', 'login.js', 'share.js', 'icons.js', 'care.js', 'album.js', 'notice.js', 'bell.js', 'swipe.js', 'media.js', 'viewer.js', 'sync.js', 'home.js', 'onboard.js', 'app.js', 'app.css', 'manifest.webmanifest', 'manifest-baby.webmanifest', 'icon-baby-192.png', 'apple-touch-icon-baby.png', 'icon-192.png', 'apple-touch-icon.png'];
+importScripts('schedule.js', 'pet.js', 'plant.js', 'couple.js', 'me.js', 'family.js', 'local.js', 'notice.js');
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('baby-notebook-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // 인터넷이 되면 최신 화면, 안 되면 저장된 화면
@@ -20,7 +20,7 @@ async function talkNews() {
   const c = await Local.getKV('fam-creds'); if (!c || !c.list || !c.list.length) return null;
   const only = await Local.getKV('only').catch(() => ''), seen = new Set((await Local.getKV('talk-seen')) || []), first = false, news = [], now = Date.now(); // 처음 것은 앱이 미리 적어 둔다(talkPrime)
   for (const h of c.list) {
-    let t; try { const r = await fetch(`${c.url}/h/${h.id}/talk${only ? '?cats=baby' : ''}`, { headers: { authorization: 'Bearer ' + h.token } }); if (!r.ok) continue; t = await r.json(); } catch { continue; }
+    let t; try { const r = await fetch(`${c.url}/h/${h.id}/talk${only ? '?cats=' + only : ''}`, { headers: { authorization: 'Bearer ' + h.token } }); if (!r.ok) continue; t = await r.json(); } catch { continue; }
     const nick = id => (t.nicks || {})[id] || '가족';
     for (const n of t.notes || []) { const k = 'n:' + n.id; if (seen.has(k)) continue; seen.add(k); if (n.who !== h.mid && now - n.at < 3600000 * (first ? 1 : 72)) news.push({ h, note: true, nick: (t.nicks || {})[n.who] || n.nick, text: n.text }); }
     for (const p of t.pending || []) { const k = 'p:' + h.id + p.rid; if (seen.has(k)) continue; seen.add(k); news.push({ h, ask: true, nick: p.nick, kname: p.kname }); }
@@ -42,7 +42,7 @@ async function notify() {
     if (test && Date.now() - test < 120000) { await Local.setKV('test', 0); m = { ids: [], title: '알림이 잘 와요', body: '앞으로 이렇게 알려드릴게요' }; }
     else {
       const now = localNow(), st = await Local.api('/api/state'); shown = (await Local.getKV('shown')) || [];
-      if (st.data) { const d0 = Family.migrate(st.data), d1 = (await Local.getKV('only')) ? Notice.only(d0) : d0; m = Notice.message(Notice.build(d1, Schedule, now.slice(0, 10)), now, shown, Notice.logName); }
+      if (st.data) { const d0 = Family.migrate(st.data), d1 = (o => o ? Notice.only(d0, o) : d0)(await Local.getKV('only')); m = Notice.message(Notice.build(d1, Schedule, now.slice(0, 10)), now, shown, Notice.logName); }
       if (m) await Local.setKV('shown', shown.concat(m.ids).slice(-400));
     }
   } catch { }
@@ -54,5 +54,5 @@ self.addEventListener('push', e => e.waitUntil(notify()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const talk = String(e.notification.tag || '').startsWith('talk:') ? e.notification.tag : ''; // 좋아요·댓글 알림이면 그 집 일기로
-  e.waitUntil(Promise.all([clients.matchAll({ type: 'window', includeUncontrolled: true }), Local.getKV('only').catch(() => '')]).then(([l, only]) => { const pre = only ? './?only=baby&' : './?'; const c = l.find(x => x.url.startsWith(self.registration.scope)); if (c) { c.postMessage(talk || 'alerts'); return c.focus(); } return clients.openWindow(talk ? pre + 'talk=' + talk.slice(5) : pre + 'alerts'); }));
+  e.waitUntil(Promise.all([clients.matchAll({ type: 'window', includeUncontrolled: true }), Local.getKV('only').catch(() => '')]).then(([l, only]) => { const pre = only ? `./?only=${only}&` : './?'; const c = l.find(x => x.url.startsWith(self.registration.scope)); if (c) { c.postMessage(talk || 'alerts'); return c.focus(); } return clients.openWindow(talk ? pre + 'talk=' + talk.slice(5) : pre + 'alerts'); }));
 });
