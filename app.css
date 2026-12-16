@@ -414,3 +414,19 @@ body.gaming{overflow:hidden}
 .gacts button.off{opacity:.45}
 .ghint{font-size:13px;color:#7a685d}
 @media (prefers-reduced-motion:reduce){.game .cloud,.bfly,.bfly::before,.bfly::after,.ghero.walk svg,.ghero.walk .lg1,.ghero.walk .lg2{animation:none}}
+
+.game .gp,.gdeco{transition:none}
+.gdeco{position:absolute;display:block}.gdeco svg{display:block;overflow:visible}
+.gdeco .spin{transform-origin:22px 22px;animation:gspin 3s linear infinite}@keyframes gspin{to{transform:rotate(360deg)}}
+.gdel{display:none;position:absolute;top:-12px;right:-12px;width:28px;height:28px;border-radius:50%;border:0;background:#e2453d;color:#fff;font-size:18px;line-height:1;box-shadow:0 1px 4px #0003}
+.game.edit .gdeco.sel .gdel{display:grid;place-items:center}
+.game.edit .gp,.game.edit .gdeco{cursor:grab;touch-action:none}
+.game.edit .gp .plot{outline:2px dashed #ffffffb0;outline-offset:-30px;border-radius:30px}
+.game.edit .gdeco.sel{outline:2px dashed #e2453d;outline-offset:4px;border-radius:8px}
+.game.edit .ghero{opacity:.5}
+.ghud .gedit{margin-left:auto;min-height:44px}
+.gpanel.wide{left:12px}
+.gpal{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.gpal button{flex:none;display:grid;justify-items:center;gap:2px;width:64px;padding:6px 2px;border:0;border-radius:14px;background:#f3ece0;font:inherit;font-size:11px;color:#4f3f3a}
+.gpal svg{width:40px;height:34px}
+@media (prefers-reduced-motion:reduce){.gdeco .spin{animation:none}}
