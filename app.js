@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.38.6';
+const APP_VERSION = '0.38.7';
 const S = Schedule, $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -277,7 +277,7 @@ function calendar() {
     <form class="addrow" data-form="quick"><input name="title" maxlength="80" autocomplete="off" aria-label="일정 제목" placeholder="${sm}월 ${sd}일 일정 추가하기"><button class="btn main">추가</button></form>
     <div class="row"><button class="btn" data-act="event">시간·메모와 함께 추가</button><button class="btn" data-act="write">일기 쓰기</button></div>
     ${s.diary.length ? `<div class="list">${s.diary.map(x => `<button class="item t-diary" data-act="write" data-id="${x.id}"><span class="dot"></span><span><b>${esc(x.body.slice(0, 40) || '사진 일기')}</b><span class="when">${stageOf(x.date, kidOf(x.kid))}</span></span><span class="chip">${many() ? esc(who(x.kid)) : '일기'}</span></button>`).join('')}</div>` : ''}</section>
-    <details><summary>전체 ${schedName()} ${all.length}개 보기</summary><div class="list">${all.map(itemRow).join('')}</div></details>`;
+    <details ${schedOpen ? 'open' : ''} id="schedall"><summary>전체 ${schedName()} 보기</summary><div class="opts kinds">${SCHED_F.map(([k, n, f]) => `<label><input type="radio" name="schedf" value="${k}" ${schedF === k ? 'checked' : ''}><span>${n} ${all.filter(f).length}</span></label>`).join('')}</div>${(l => l.length ? `<div class="list">${l.map(itemRow).join('')}</div>` : '<p class="sub">해당하는 것이 없어요.</p>')(all.filter(SCHED_F.find(x => x[0] === schedF)[2]))}</details>`;
 }
 
 /* ── 기록 ── */
@@ -715,6 +715,11 @@ function spotList() {
   return (l.map(spotCard).join('') || '<p class="sub">찾는 명소가 목록에 없어요.</p>') + (q ? `<div class="row">${a === '해외' ? `<a class="btn main" href="${gmapUrl(spotQ.trim())}" target="_blank" rel="noopener noreferrer">구글 지도에서 '${esc(spotQ.trim())}' 찾기</a>` : `<button type="button" class="btn main" data-act="nmap" data-q="${esc(spotQ.trim())}">네이버 지도에서 '${esc(spotQ.trim())}' 찾기</button>`}</div>` : '');
 }
 document.addEventListener('input', e => { if (e.target.id === 'spotq') { spotQ = e.target.value; const l = $('#spotlist'); if (l) l.innerHTML = spotList(); fillKSpots(); } });
+// 전체 접종·검진: 기본은 시기가 지난 것을 숨기고, 고르면 지난 것만 또는 전체를 본다
+let schedF = 'now', schedOpen = false;
+const SCHED_F = [['now', '다가올 것', it => S.status(it, today()) !== 'late'], ['late', '시기 지남', it => S.status(it, today()) === 'late'], ['all', '전체', () => true]];
+document.addEventListener('toggle', e => { if (e.target.id === 'schedall') schedOpen = e.target.open; }, true);
+document.addEventListener('change', e => { if (e.target.name === 'schedf') { schedF = e.target.value; schedOpen = true; render(); } });
 document.addEventListener('change', e => { if (e.target.id === 'spotarea') { localStorage.setItem('baby-spot-area', e.target.value); localStorage.removeItem('baby-spot-gu'); render(); } if (e.target.name === 'spotkind') { localStorage.setItem('baby-spot-kind', e.target.value); render(); } if (e.target.id === 'spotgu') { localStorage.setItem('baby-spot-gu', e.target.value); render(); } });
 // 시·군·구 목록(지역 혜택 자료에서)
 async function fillSpotGu() { const sel = $('#spotgu'), r = Regions.find(spotMode()); if (!sel || !r) return; try { const names = [...new Set((await (await fetch('regions/' + r.file + '.json')).json()).map(x => x.g).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')), cur = spotGu(); if (sel.isConnected) sel.innerHTML = '<option value="">시·군·구 전체</option>' + names.map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join(''); } catch { } }
