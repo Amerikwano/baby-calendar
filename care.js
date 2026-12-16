@@ -52,7 +52,7 @@
 /* ── 화면 ── */
 let careDays = 3; // 홈에 보여 줄 기록 날짜 수
 const nowText = () => today() + 'T' + new Date().toTimeString().slice(0, 5);
-const logsOf = k => db.logs.filter(l => l.kid === k.id);
+const logsOf = k => Plant.is(k) ? db.logs.filter(l => { const x = db.kids.find(y => y.id === l.kid); return x && Plant.is(x); }) : db.logs.filter(l => l.kid === k.id); // 식물은 화단 전체 기록
 const face = (k, cls) => `<span class="av ${cls || ''}${k && !k.photo && k.kind ? ' pet' : ''}">${k && k.photo ? `<img ${pic(k.photo, 1)} alt="">` : Pet.isPet(k) ? icon('paw') : Plant.is(k) ? icon('leaf') : Couple.is(k) ? icon('heart') : Me.is(k) ? icon('user') : FACE}</span>`;
 const addBtns = () => `<button type="button" class="btn" data-act="newcat">${icon('plus', 's')}새 수첩 만들기</button>`;
 // 2개월 15일 (D+76)
@@ -88,7 +88,7 @@ const quickRow = k => `<div class="quick"><button class="round" data-act="planlo
 function logRow(l) {
   const T = Care.TYPES[l.type] || Care.TYPES.memo, st = Care.state(l, nowText()), name = l.sub && !['food', 'meal', 'groom'].includes(l.type) ? (l.type === 'diaper' ? l.sub : `${T.name} ${l.sub}`) : l.sub || T.name;
   const time = st === 'done' ? `<span class="tm"><b>${Care.clock(l.time)}</b>${l.end ? `<em>${Care.clock(l.end)}</em>` : ''}</span>` : `<span class="tm"><em>${st === 'plan' ? '예정' : '미완료'}</em><b>${Care.clock(l.time)}</b></span>`;
-  return `<button class="log ${st}" data-act="editlog" data-id="${l.id}" style="--c:${T.c}">${time}<span class="lic">${icon(l.type)}</span><span class="ln"><b>${esc(name)}</b>${l.amount ? `<em>${esc(l.amount)}${T.unit || ''}</em>` : ''}${l.type === 'sleep' && l.end ? `<em>${Care.hm(Care.minutes(l))}</em>` : ''}${l.memo ? `<small>${esc(l.memo)}</small>` : ''}</span>${icon('right', 's')}</button>`;
+  return `<button class="log ${st}" data-act="editlog" data-id="${l.id}" style="--c:${T.c}">${time}<span class="lic">${icon(l.type)}</span><span class="ln"><b>${(p => p && Plant.is(p) ? esc(p.name) + ' ' : '')(db.kids.find(y => y.id === l.kid))}${esc(name)}</b>${l.amount ? `<em>${esc(l.amount)}${T.unit || ''}</em>` : ''}${l.type === 'sleep' && l.end ? `<em>${Care.hm(Care.minutes(l))}</em>` : ''}${l.memo ? `<small>${esc(l.memo)}</small>` : ''}</span>${icon('right', 's')}</button>`;
 }
 const dayLabel = (k, d) => { const n = S.diffDays(k.birth, d); return k.born ? (n >= 0 ? 'D+' + (n + 1) : '') : n < 0 ? 'D' + n : n === 0 ? 'D-DAY' : 'D+' + n; };
 const dayBar = (k, d) => { const [, m, x] = d.split('-').map(Number); return `<div class="daybar ${d === today() ? 'on' : ''}"><span>${m}월 ${x}일${d === today() ? ' 오늘' : ''}</span><span>${dayLabel(k, d)}</span></div>`; };
@@ -145,6 +145,7 @@ function logDlg(type, l, plan) {
   const v = l || { date: d.toLocaleDateString('sv-SE'), time: d.toTimeString().slice(0, 5), end: '', sub: (T.sub || [''])[0], amount: '', memo: '', done: !plan };
   const st = l ? Care.state(l, nowText()) : '';
   openDlg(`<form data-form="log" data-id="${l ? l.id : ''}" data-t="${type}"><div class="row">${`<span class="lic" style="--c:${T.c}">${icon(type)}</span>`}<h2>${T.name}${plan ? ' 예정' : ''}</h2></div>
+  ${Plant.is(K()) && plantsAll().length > 1 ? `<label class="f">어느 식물인가요<select name="kid">${plantsAll().map(k => `<option value="${k.id}" ${(l ? l.kid : K().id) === k.id ? 'selected' : ''}>${esc(k.name)}${Plant.nameOf(k) && Plant.nameOf(k) !== k.name ? ' (' + esc(Plant.nameOf(k)) + ')' : ''}</option>`).join('')}</select></label>` : ''}
   ${T.sub ? `<div class="opts">${T.sub.map(x => `<label><input type="radio" name="sub" value="${x}" ${v.sub === x ? 'checked' : ''}><span>${x}</span></label>`).join('')}</div>` : ''}
   <div class="two"><label class="f">날짜<input type="date" name="date" required value="${v.date}"></label><label class="f">${T.end ? '시작 시각' : '시각'}<input type="time" name="time" required value="${v.time}"></label></div>
   ${T.end ? `<label class="f">끝난 시각 (선택)<input type="time" name="end" value="${v.end || ''}"></label>` : ''}
@@ -158,8 +159,10 @@ async function saveLog(f, v) {
   const id = f.dataset.id, old = db.logs.find(x => x.id === id), future = v.date + 'T' + v.time > nowText();
   // 예정이던 기록은 '완료했어요'를 눌러야 완료가 된다.
   const done = old && !old.done ? Boolean(v.done) : !future;
-  const n = { type: f.dataset.t, sub: v.sub || '', date: v.date, time: v.time, end: v.end || '', amount: v.amount || '', memo: (v.memo || '').trim(), done };
-  return save(d => { const e = d.logs.find(x => x.id === id); if (e) Object.assign(e, n); else d.logs.push(Object.assign({ id: uid(), kid: K().id }, n)); });
+  const kid = v.kid || (old ? old.kid : K().id);
+  if (!old && done && ['water', 'feed', 'repot'].includes(f.dataset.t) && v.date === today() && didToday(kid, f.dataset.t)) { careWarn(kidOf(kid), f.dataset.t); return false; }
+  const n = { kid, type: f.dataset.t, sub: v.sub || '', date: v.date, time: v.time, end: v.end || '', amount: v.amount || '', memo: (v.memo || '').trim(), done };
+  return save(d => { const e = d.logs.find(x => x.id === id); if (e) Object.assign(e, n); else d.logs.push(Object.assign({ id: uid() }, n)); });
 }
 function reportDlg(d) {
   const k = K(), day = d || today(), r = Care.report(logsOf(k).filter(l => l.date === day)), [, m, x] = day.split('-').map(Number);

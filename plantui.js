@@ -43,7 +43,7 @@ async function plantIdentify(f) {
 function plantPick(i) {
   const h = plantHits && plantHits[i], f = $('#dlg form') || $('form[data-form="plantstart"]'); if (!h || !f) return; const e = f.elements;
   e.plant.value = h.id || ''; e.sci.value = h.sci; e.pname.value = h.id ? '' : (h.common || h.sci).slice(0, 30);
-  toast(h.id ? `${Plant.PLANTS[h.id].name}(으)로 골랐어요` : '앱에 관리법이 없는 식물이에요. 물 주기를 직접 정해 주세요.');
+  toast(h.id ? `${Plant.PLANTS[h.id].name}${jo(Plant.PLANTS[h.id].name, '으로', '로')} 골랐어요` : '앱에 관리법이 없는 식물이에요. 물 주기를 직접 정해 주세요.');
 }
 
 async function savePlant(kind, id, v) {
@@ -62,18 +62,30 @@ async function savePlant(kind, id, v) {
   return ok;
 }
 
-let waterAnim = [], waterPrev = {}; // 방금 물 준 식물: 물뿌리개 모션, 그 전 모습에서 싱싱해지는 모습으로 바뀐다
-async function waterNow(ids) {
-  ids = ids && ids.length ? ids : [K().id]; const t = new Date().toTimeString().slice(0, 5);
-  const prev = Object.fromEntries(ids.map(id => [id, plantState(kidOf(id))]));
-  if (!await save(x => { ids.forEach(id => x.logs.push({ id: uid(), kid: id, type: 'water', sub: '', date: today(), time: t, end: '', amount: '', memo: '', done: true })); })) return;
-  waterPrev = prev; waterAnim = ids; render();
-  setTimeout(() => { ids.forEach(id => { const b = document.querySelector(`.gp[data-id="${id}"]`); if (b) b.className = b.className.replace(/\bs-\w+|\btoday\b/g, '').trim() + ' ' + plantState(kidOf(id)); }); }, 1100);
-  setTimeout(() => { waterAnim = []; }, 2400);
-  const k = kidOf(ids[0]); toast(ids.length > 1 ? `식물 ${ids.length}개에 물을 줬어요` : `${k.name}에게 물을 줬어요. 다음은 ${kd(Plant.water(k, db.logs, today()).due)}이에요`);
+let waterAnim = [], waterPrev = {}, careType = 'water'; // 방금 돌본 식물: 물뿌리개·영양제·삽 모션. 물은 그 전 모습에서 싱싱해지는 모습으로 바뀐다
+const CARE = { water: ['물을 줬어요', '물 주기'], feed: ['영양제를 줬어요', '영양제 주기'], repot: ['분갈이를 했어요', '분갈이'] };
+const jo = (w, a, b) => (c => c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b)(String(w).charCodeAt(String(w).length - 1)); // 받침에 맞는 조사
+const didToday = (id, t) => db.logs.some(l => l.kid === id && l.type === t && l.date === today() && l.done !== false);
+const careWarn = (k, t) => toast(t === 'water' ? `${k.name}${jo(k.name, '은', '는')} 오늘 이미 물을 줬어요. 물을 더 주면 뿌리가 썩을 수 있어요.` : `${k.name}${jo(k.name, '은', '는')} 오늘 이미 ${CARE[t][1]}${jo(CARE[t][1], '을', '를')} 했어요.`);
+async function waterNow(ids, type = 'water') {
+  ids = ids && ids.length ? ids : [K().id];
+  const done = ids.filter(id => didToday(id, type)); ids = ids.filter(id => !didToday(id, type));
+  if (!ids.length) return careWarn(kidOf(done[0]), type);
+  const t = new Date().toTimeString().slice(0, 5), prev = Object.fromEntries(ids.map(id => [id, plantState(kidOf(id))]));
+  if (!await save(x => { ids.forEach(id => x.logs.push({ id: uid(), kid: id, type, sub: '', date: today(), time: t, end: '', amount: '', memo: '', done: true })); })) return;
+  waterPrev = prev; waterAnim = ids; careType = type; render();
+  if (type === 'water') setTimeout(() => { ids.forEach(id => { const b = document.querySelector(`.gp[data-id="${id}"]`); if (b) b.className = b.className.replace(/\bs-\w+|\btoday\b/g, '').trim() + ' ' + plantState(kidOf(id)); }); }, 1100);
+  setTimeout(() => { waterAnim = []; }, 2600);
+  const k = kidOf(ids[0]); toast(ids.length > 1 ? `식물 ${ids.length}개에 ${CARE[type][0].replace('을 줬어요', '을 줬어요')}` : `${k.name}에게 ${CARE[type][0]}${type === 'water' ? `. 다음은 ${kd(Plant.water(k, db.logs, today()).due)}이에요` : ''}`);
 }
+// 화단에서 식물을 누르면: 물 주기, 영양제, 분갈이 고르기
+function potDlg(id) {
+  const k = kidOf(id), w = Plant.water(k, db.logs, today()), sp = Plant.nameOf(k);
+  openDlg(`<form data-form="none"><h2>${esc(k.name)}${sp && sp !== k.name ? ` <span class="sub">${esc(sp)}</span>` : ''}</h2><p class="sub">${w.last ? `마지막 물 ${kd(w.last)} · ` : ''}${w.left > 0 ? `물 주기 D-${w.left}` : w.left === 0 ? '오늘 물 줄 날이에요' : `물 줄 날이 ${-w.left}일 지났어요`}</p><div class="typegrid">${Object.keys(CARE).map(t => `<button type="button" data-act="potdo" data-t="${t}" data-id="${id}" style="--c:${Care.TYPES[t].c}" ${didToday(id, t) ? 'class="off"' : ''}>${icon(t)}<span>${didToday(id, t) ? '오늘 했어요' : CARE[t][1]}</span></button>`).join('')}</div><div class="row"><button type="button" class="btn" data-act="kidedit" data-id="${id}">정보 고치기</button></div></form>`);
+}
+async function potDo(t, id) { const k = kidOf(id); if (didToday(id, t)) return careWarn(k, t); dlg.close(); await waterNow([id], t); }
 const plantsAll = () => db.kids.filter(Plant.is);
-const thirsty = () => plantsAll().filter(k => Plant.water(k, db.logs, today()).left <= 0);
+const thirsty = () => plantsAll().filter(k => Plant.water(k, db.logs, today()).left <= 0 && !didToday(k.id, 'water'));
 // 모습: 물 준 지 얼마 안 됐으면 싱싱, 물 줄 날이 지날수록 시든다. 물 준 날에는 잎에 물방울.
 function plantState(k) {
   const w = Plant.water(k, db.logs, today());
@@ -137,7 +149,9 @@ const ART = {
 const VIS = { monstera: ['monstera'], stuckyi: ['snake', { cyl: 1 }], sansevieria: ['snake'], rubber: ['rubber', { c: '#24452b' }], lyrata: ['rubber', { c: '#3f7a35', len: 22, w: 16 }], benghal: ['rubber', { c: '#3b6e3a', vein: 1 }], pothos: ['trail', { c: '#6aa646' }], philodendron: ['trail', { c: '#3f8a3c', len: 15, w: 13 }], schefflera: ['tree', { c: '#4f8f3f', len: 11, w: 5 }], zz: ['zz'], parlor: ['palm', { c: '#4f8f45' }], areca: ['palm', { c: '#7aa648' }], rhapis: ['palm', { c: '#3f7a3a' }], strelitzia: ['paddle', { c: '#3f7a3f' }], ravenala: ['paddle', { c: '#4f8a3f' }], calathea: ['broad', { c: '#6a9a58', p: 'stripe' }], spathiphyllum: ['flower', { b: 'spathe', c: '#fbfbf4' }], anthurium: ['flower', { b: 'spathe', c: '#d23a3a', lw: 14, ll: 22 }], fragrans: ['corn'], bamboo: ['bamboo'], ivy: ['trail', { c: '#3f6f3a', len: 9, w: 9 }], hoya: ['trail', { c: '#4b7d45', len: 11, w: 8 }], dieffenbachia: ['broad', { c: '#4f8a3f', p: 'spot' }], alocasia: ['broad', { c: '#1f4a2f', p: 'vein', w: 20 }], olive: ['tree', { c: '#8fa58a', len: 11, w: 3.5 }], goldcrest: ['cone'], rosemary: ['needle'], lavender: ['flower', { b: 'spike', c: '#8a6ac9', lc: '#8fa58a', lw: 4, ll: 22 }], basil: ['rubber', { c: '#6fbf4a', len: 12, w: 10 }], echeveria: ['succ'], cactus: ['cactus'], aloe: ['aloe'], tillandsia: ['air'], platycerium: ['antler'], aglaonema: ['broad', { c: '#4f8a4a', p: 'spot', len: 24, w: 12 }], peperomia: ['round', { c: '#3c6e3a', r: 6, oval: .75 }], pilea: ['round', { c: '#5fa045', r: 6.5 }], fittonia: ['round', { c: '#4f7f45', r: 5, v: '#f3c6d0', oval: .8 }], croton: ['broad', { multi: ['#c8462b', '#e3a12f', '#3f7a35'], len: 24, w: 11 }], geranium: ['flower', { b: 'cluster', c: '#e2453d', lw: 14, ll: 16 }], hydrangea: ['flower', { b: 'ball', c: '#7aa0d8', lw: 14, ll: 18 }], radermachera: ['tree', { c: '#4f9a3f', len: 9, w: 5 }], happytree: ['tree', { c: '#3f8a3a', len: 10, w: 6 }], pachira: ['tree', { c: '#3f7f38', len: 14, w: 5 }], coffee: ['rubber', { c: '#2e5d32', len: 15, w: 9 }], orchid: ['flower', { b: 'orchid', c: '#d27ab8', la: [-80, 80], lw: 14, ll: 20 }], begonia: ['flower', { b: 'cluster', c: '#f08aa0', lw: 16, ll: 14 }] };
 const plantArt = k => { const [f, o] = VIS[k.plant] || ['sprout']; return ART[f](o || {}); };
 const DEW = [[34, 52], [60, 40], [46, 64], [68, 60], [40, 36], [56, 74], [28, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="#e4f4ff" stroke="#86c0ea" stroke-width=".6"/><circle cx="${x - .6}" cy="${y - .6}" r=".55" fill="#fff"/>`).join('');
-const CAN = '<svg viewBox="0 0 44 32" aria-hidden="true"><path d="M30 13c6 0 8 4 8 9" stroke="#6aa1d1" stroke-width="3" fill="none"/><rect x="14" y="10" width="18" height="17" rx="3" fill="#7fb0d9"/><path d="M15 15L4 8" stroke="#6aa1d1" stroke-width="3.5" stroke-linecap="round"/><path d="M0 6.5l6-2 .5 5z" fill="#6aa1d1"/></svg>';
+const TOOL = {}; TOOL.water = '<svg viewBox="0 0 44 32" aria-hidden="true"><path d="M30 13c6 0 8 4 8 9" stroke="#6aa1d1" stroke-width="3" fill="none"/><rect x="14" y="10" width="18" height="17" rx="3" fill="#7fb0d9"/><path d="M15 15L4 8" stroke="#6aa1d1" stroke-width="3.5" stroke-linecap="round"/><path d="M0 6.5l6-2 .5 5z" fill="#6aa1d1"/></svg>';
+TOOL.feed = '<svg viewBox="0 0 24 40" aria-hidden="true"><rect x="6" y="8" width="12" height="18" rx="3" fill="#79b84f"/><rect x="9" y="2" width="6" height="7" rx="1.5" fill="#3f7f38"/><path d="M9 26h6l-3 12z" fill="#5f9f3f"/><rect x="8" y="13" width="8" height="6" rx="1" fill="#fff" opacity=".7"/></svg>';
+TOOL.repot = '<svg viewBox="0 0 24 48" aria-hidden="true"><rect x="10.5" y="0" width="3" height="26" rx="1.5" fill="#a5764a"/><path d="M7 2h10" stroke="#a5764a" stroke-width="3" stroke-linecap="round"/><path d="M5 26h14v10c0 5-3 10-7 11-4-1-7-6-7-11z" fill="#9aa7b2"/></svg>';
 // 위쪽: 하나를 고르는 대신 화단 전체
 function gardenHead() {
   const n = plantsAll().length, t = thirsty().length;
@@ -146,7 +160,7 @@ function gardenHead() {
 // 홈: 흙에 심은 식물들과 앞쪽 울타리. 누르면 그 식물을 골라 아래에 자세히 보여 준다.
 function garden() {
   const t = thirsty(), cur = K().id;
-  const cell = k => { const w = Plant.water(k, db.logs, today()), anim = waterAnim.includes(k.id), sp = Plant.nameOf(k); return `<button type="button" class="gp ${anim ? waterPrev[k.id] + ' wet' : plantState(k)} ${k.id === cur ? 'on' : ''}" data-act="pickkid" data-id="${k.id}" aria-label="${esc(k.name)}${sp ? ', ' + esc(sp) : ''}, ${w.left > 0 ? '물 주기 ' + w.left + '일 남음' : '물 줄 날'}"><span class="plot"><svg class="art" viewBox="0 0 100 100" aria-hidden="true">${plantArt(k)}<g class="dewd">${DEW}</g><ellipse cx="50" cy="93.5" rx="14" ry="3.2" fill="#85593a"/></svg><span class="can">${CAN}</span><span class="drops"><i></i><i></i><i></i><i></i></span></span><b>${esc(k.name)}</b>${sp && sp !== k.name ? `<em>${esc(sp)}</em>` : ''}<span class="chip ${w.left <= 0 ? 'hot' : ''}">${w.left > 0 ? 'D-' + w.left : w.left === 0 ? '오늘 물' : -w.left + '일 지남'}</span></button>`; };
+  const cell = k => { const w = Plant.water(k, db.logs, today()), anim = waterAnim.includes(k.id), sp = Plant.nameOf(k); return `<button type="button" class="gp ${anim ? (careType === 'water' ? waterPrev[k.id] : plantState(k)) + ' wet act-' + careType : plantState(k)} ${k.id === cur ? 'on' : ''}" data-act="pot" data-id="${k.id}" aria-label="${esc(k.name)}${sp ? ', ' + esc(sp) : ''}, ${w.left > 0 ? '물 주기 ' + w.left + '일 남음' : '물 줄 날'}"><span class="plot"><svg class="art" viewBox="0 0 100 100" aria-hidden="true">${plantArt(k)}<g class="dewd">${DEW}</g><ellipse cx="50" cy="93.5" rx="14" ry="3.2" fill="#85593a"/></svg><span class="can t-${anim ? careType : 'water'}">${anim ? TOOL[careType] : ''}</span><span class="drops"><i></i><i></i><i></i><i></i></span></span><b>${esc(k.name)}</b>${sp && sp !== k.name ? `<em>${esc(sp)}</em>` : ''}<span class="chip ${w.left <= 0 ? 'hot' : ''}">${w.left > 0 ? 'D-' + w.left : w.left === 0 ? '오늘 물' : -w.left + '일 지남'}</span></button>`; };
   return `<section class="garden"><div class="row between"><h2>우리 화단</h2><div class="row">${t.length > 1 ? `<button class="btn" data-act="waterall">${icon('water', 's')}${t.length}개 모두 물 주기</button>` : ''}<button type="button" class="sq" data-act="addplant" aria-label="식물 더하기">${icon('plus')}</button></div></div><div class="gbed">${plantsAll().map(cell).join('')}</div></section>`;
 }
 
