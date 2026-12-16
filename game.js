@@ -30,20 +30,22 @@ Object.assign(DECO, {
 const GY = { plant: [-45], deco: [-60] };
 const maxY = () => gm.H - GT - 40;
 const posOf = id => gm.pos[id];
+const gk = id => gm.kids.find(k => k.id === id) || kidOf(id);
 const zOf = y => 10 + Math.round(y + 80);
 const FLAT = ['path', 'dirt', 'pond', 'grass']; // 바닥에 까는 것: 늘 맨 아래
-const gcell = k => { const p = posOf(k.id); return `<div class="gp ${plantState(k)}" data-gid="${k.id}" style="left:${p.x - 80}px;top:${GT + p.y - 168}px;z-index:${zOf(p.y)}"><span class="plot"><svg class="art" viewBox="0 0 100 100" aria-hidden="true">${plantArt(k)}<g class="dewd">${DEW}</g><ellipse cx="50" cy="93.5" rx="14" ry="3.2" fill="#85593a"/></svg><span class="can"></span><span class="drops"><i></i><i></i><i></i><i></i></span></span><b>${esc(k.name)}</b></div>`; };
+const gcell = k => { const p = posOf(k.id); return `<div class="gp ${plantState(k, gm.logs)}" data-gid="${k.id}" style="left:${p.x - 80}px;top:${GT + p.y - 168}px;z-index:${zOf(p.y)}"><span class="plot"><svg class="art" viewBox="0 0 100 100" aria-hidden="true">${plantArt(k)}<g class="dewd">${DEW}</g><ellipse cx="50" cy="93.5" rx="14" ry="3.2" fill="#85593a"/></svg><span class="can"></span><span class="drops"><i></i><i></i><i></i><i></i></span></span><b>${esc(k.name)}</b></div>`; };
 const dcell = d => { const [n, w, h, svg] = DECO[d.t]; return `<div class="gdeco" data-did="${d.id}" style="left:${d.x - w / 2}px;top:${GT + d.y - h}px;width:${w}px;z-index:${FLAT.includes(d.t) ? 1 : zOf(d.y)}" aria-label="${n}"><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${svg}</svg><button type="button" class="gdel" data-g="del" data-id="${d.id}" aria-label="${n} 빼기">×</button></div>`; };
 
-function gameOpen() {
-  const ps = plantsAll(); if (!ps.length) return toast('먼저 식물을 넣어 주세요');
+// src가 있으면 남의 화단 구경: 돌아다니기만 한다(돌보기·옮기기·꾸미기 없음)
+function gameOpen(src) {
+  const ps = src ? (src.kids || []).filter(Plant.is) : plantsAll(); if (!ps.length) return toast(src ? '아직 식물이 없는 화단이에요' : '먼저 식물을 넣어 주세요');
   // 저장한 자리가 있으면 그대로, 새로 넣은 식물은 맨 오른쪽 다음 자리에
   const pos = {}, has = k => k.gpos && isFinite(k.gpos.x); let next = Math.max(G0 - GAP, ...ps.filter(has).map(k => k.gpos.x)) + GAP;
   ps.forEach(k => { pos[k.id] = has(k) ? { x: k.gpos.x, y: k.gpos.y || 0 } : { x: next, y: 0 }; if (!has(k)) next += GAP; });
-  const deco = (db.gdeco || []).filter(d => DECO[d.t]).map(d => Object.assign({}, d)), el = document.createElement('div');
+  const deco = ((src || db).gdeco || []).filter(d => DECO[d.t]).map(d => Object.assign({}, d)), el = document.createElement('div');
   el.id = 'game'; el.className = 'game'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '우리 화단 게임');
   document.body.append(el); document.body.classList.add('gaming');
-  gm = { el, pos, deco, W: 0, x: 60, y: 40, tx: null, ty: null, dir: 1, keys: {}, joy: null, carry: '', near: undefined, t: performance.now(), busy: false, cx: 0, cy: 0, ids: ps.map(k => k.id), edit: false, drag: null, sel: '' };
+  gm = { el, pos, deco, view: src || null, kids: ps, logs: src ? src.logs || [] : null, map: (src || db).gmap || {}, W: 0, x: 60, y: 40, tx: null, ty: null, dir: 1, keys: {}, joy: null, carry: '', near: undefined, t: performance.now(), busy: false, cx: 0, cy: 0, ids: ps.map(k => k.id), edit: false, drag: null, sel: '' };
   gameWidth(); gameDraw();
   el.addEventListener('pointerdown', gameDown); el.addEventListener('pointermove', gameMove);
   ['pointerup', 'pointercancel'].forEach(n => el.addEventListener(n, gameUp));
@@ -52,15 +54,15 @@ function gameOpen() {
   requestAnimationFrame(gameLoop);
 }
 const mapMin = () => [Math.max(innerWidth, ...Object.values(gm.pos).map(p => p.x + 90), ...gm.deco.map(d => d.x + DECO[d.t][1] / 2 + 10)), Math.max(innerHeight, ...Object.values(gm.pos).map(p => GT + p.y + 60), ...gm.deco.map(d => GT + d.y + 20))];
-const gameWidth = () => { const g = db.gmap || {}, [mw, mh] = mapMin(); gm.W = Math.max(mw, gm.mw || g.w || WMIN); gm.H = Math.max(mh, gm.mh || g.h || HMIN); const w = gm.el.querySelector('.gworld'); if (w) { w.style.width = gm.W + 'px'; w.style.height = gm.H + 'px'; } gm.cx = Math.min(gm.cx, Math.max(0, gm.W - innerWidth)); gm.cy = Math.min(gm.cy, Math.max(0, gm.H - innerHeight)); };
+const gameWidth = () => { const g = gm.map, [mw, mh] = mapMin(); gm.W = Math.max(mw, gm.mw || g.w || WMIN); gm.H = Math.max(mh, gm.mh || g.h || HMIN); const w = gm.el.querySelector('.gworld'); if (w) { w.style.width = gm.W + 'px'; w.style.height = gm.H + 'px'; } gm.cx = Math.min(gm.cx, Math.max(0, gm.W - innerWidth)); gm.cy = Math.min(gm.cy, Math.max(0, gm.H - innerHeight)); };
 // 꾸미기: 맵 넓히기/줄이기(놓인 것이 잘리지 않을 만큼만 줄어든다)
 const gameSize = d => { const [mw, mh] = mapMin(); gm.mw = Math.max(mw, gm.W + d * STEP[0]); gm.mh = Math.max(mh, gm.H + d * STEP[1]); gameWidth(); gm.cx = Math.max(0, Math.min(gm.W - innerWidth, gm.cx)); };
 function gameDraw() {
-  const ps = gm.ids.map(kidOf).filter(Boolean);
+  const ps = gm.ids.map(gk).filter(Boolean);
   gm.el.className = 'game' + (gm.edit ? ' edit' : '');
   gm.el.innerHTML = `<div class="gsky"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
     <div class="gworld" style="width:${gm.W}px;height:${gm.H}px"><div class="gfence"></div><div class="gground"></div>${ps.map(gcell).join('')}${gm.deco.map(dcell).join('')}<i class="bfly b1"></i><i class="bfly b2"></i><div class="ghero">${HERO}</div></div>
-    <div class="ghud"><button type="button" class="gbtn" data-g="exit" aria-label="화단에서 나가기">${icon('left')}</button><span><b>${gm.edit ? '화단 꾸미기' : '우리 화단'}</b><em id="gsub"></em></span><button type="button" class="btn ${gm.edit ? 'main' : ''} gedit" data-g="edit">${gm.edit ? '완료' : '꾸미기'}</button></div>
+    <div class="ghud"><button type="button" class="gbtn" data-g="exit" aria-label="화단에서 나가기">${icon('left')}</button><span><b>${gm.view ? esc(gm.view.name || '놀러 온 화단') : gm.edit ? '화단 꾸미기' : '우리 화단'}</b><em id="gsub"></em></span>${gm.view ? '' : `<button type="button" class="btn ${gm.edit ? 'main' : ''} gedit" data-g="edit">${gm.edit ? '완료' : '꾸미기'}</button>`}</div>
     <div class="gjoy" hidden><i></i></div>
     <div class="gpanel ${gm.edit ? 'wide' : ''}" id="gpanel" aria-live="polite"></div>`;
   gm.near = undefined; gameSub(); if (gm.edit) gamePalette(); gm.t = performance.now();
@@ -136,15 +138,17 @@ function gameKey(e) {
   if (!gm) return;
   if (gm.edit) { if (e.type === 'keydown' && e.key === 'Escape') gameEdit(false); return; }
   if (/^Arrow/.test(e.key)) { gm.keys[e.key] = e.type === 'keydown'; gm.tx = gm.ty = null; e.preventDefault(); }
+  else if (gm.view) { if (e.type === 'keydown' && e.key === 'Escape') gameClose(); }
   else if (e.type === 'keydown' && (e.key === ' ' || e.key === 'Enter') && (gm.carry || gm.near)) { e.preventDefault(); gameCarry(); }
   else if (e.type === 'keydown' && e.key === 'Escape') gameClose();
   else if (e.type === 'keydown' && ['1', '2', '3'].includes(e.key)) gameDo(['water', 'feed', 'repot'][e.key - 1]);
 }
 function gameClose() {
-  if (!gm) return; gm.el.remove(); gm = null; document.body.classList.remove('gaming');
+  if (!gm) return; const v = gm.view; gm.el.remove(); gm = null; document.body.classList.remove('gaming');
+  if (v && typeof vis !== 'undefined') { vis = null; tab = 'visits'; }
   removeEventListener('keydown', gameKey); removeEventListener('keyup', gameKey); render();
 }
-const gameSub = () => { const t = thirsty().length, s = $('#gsub'); if (s) s.textContent = gm.edit ? '' : `식물 ${gm.ids.length}개${t ? ` · 목마른 식물 ${t}개` : ' · 모두 촉촉해요'}`; };
+const gameSub = () => { const s = $('#gsub'); if (s && gm.view) { s.textContent = `식물 ${gm.ids.length}개 · 구경 중`; return; } const t = thirsty().length; if (s) s.textContent = gm.edit ? '' : `식물 ${gm.ids.length}개${t ? ` · 목마른 식물 ${t}개` : ' · 모두 촉촉해요'}`; };
 
 const placePlant = (id, lift) => { const c = gm.el.querySelector(`[data-gid="${id}"]`), p = gm.pos[id]; if (!c) return; c.style.left = (p.x - 80) + 'px'; c.style.top = `${GT + p.y - 168}px`; c.style.zIndex = zOf(p.y) + (lift ? 1 : 0); c.classList.toggle('lifted', Boolean(lift)); };
 function gameLoop(now) {
@@ -167,6 +171,7 @@ function gameLoop(now) {
     gm.cx = Math.max(0, Math.min(gm.W - innerWidth, gm.x - innerWidth / 2)); gm.cy = Math.max(0, Math.min(gm.H - innerHeight, GT + gm.y - innerHeight * .45));
     let near = null, best = 1; gm.ids.forEach(id => { if (id === gm.carry) return; const p = gm.pos[id], d = Math.hypot((p.x - gm.x) / 85, (p.y - gm.y) / 60); if (d < best) { best = d; near = id; } });
     if (gm.carry) near = gm.carry;
+    if (gm.view) near = null;
     if (near !== gm.near) { gm.near = near; gm.el.querySelectorAll('.gp').forEach(c => c.classList.toggle('near', c.dataset.gid === near)); gamePanel(); }
   } else { h.style.left = (gm.x - 33) + 'px'; h.style.top = `${GT + gm.y - 94}px`; }
   world.style.transform = `translate(${-gm.cx}px,${-gm.cy}px)`;

@@ -88,8 +88,8 @@ async function potDo(t, id) { const k = kidOf(id); if (didToday(id, t)) return c
 const plantsAll = () => db.kids.filter(Plant.is);
 const thirsty = () => plantsAll().filter(k => Plant.water(k, db.logs, today()).left <= 0 && !didToday(k.id, 'water'));
 // 모습: 물 준 지 얼마 안 됐으면 싱싱, 물 줄 날이 지날수록 시든다. 물 준 날에는 잎에 물방울.
-function plantState(k) {
-  const w = Plant.water(k, db.logs, today());
+function plantState(k, logs) {
+  const w = Plant.water(k, logs || db.logs, today());
   return (w.left > Math.floor(w.n / 2) ? 's-fresh' : w.left > 0 ? 's-ok' : w.left > -3 ? 's-dry' : w.left > -7 ? 's-wilt' : 's-dead') + (w.last === today() ? ' today' : '');
 }
 

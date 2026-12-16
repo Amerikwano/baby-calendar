@@ -60,6 +60,7 @@ export function unscope(stored, mine, cats) {
   out.kids = (stored.kids || []).filter(k => !inCats(k, cats)).concat(myKids);
   const first = myKids[0] && myKids[0].id;
   LISTS.forEach(n => { out[n] = (stored[n] || []).filter(x => !ids.has(x.kid)).concat((mine[n] || []).map(x => x.kid ? x : Object.assign({}, x, { kid: first })).filter(x => ids.has(x.kid))); });
+  if (cats.includes('plant')) ['gdeco', 'gmap'].forEach(n => { if (mine[n] !== undefined) out[n] = mine[n]; }); // 화단 꾸미기는 식물 수첩 것
   return out;
 }
 const nameFor = (data, cats) => homeName(scope(data, cats));
@@ -67,7 +68,14 @@ const nameFor = (data, cats) => homeName(scope(data, cats));
 export function forViewer(data) {
   const out = {}; VIEW_KEYS.forEach(k => { if (data && data[k] !== undefined) out[k] = data[k]; });
   ['diary', 'photos'].forEach(k => { if (Array.isArray(out[k])) out[k] = out[k].filter(x => !x.priv); }); // 나만 보기
-  out.kids = (out.kids || []).map(k => ({ id: k.id, kind: k.kind, name: k.name, birth: k.birth, born: k.born, sex: k.sex, photo: k.photo, order: k.order }));
+  out.kids = (out.kids || []).map(k => k.kind === 'plant' // 식물은 화단 구경에 필요한 것(종류, 자리, 물 주기)까지
+    ? { id: k.id, kind: k.kind, name: k.name, birth: k.birth, born: k.born, photo: k.photo, plant: k.plant, pname: k.pname, sci: k.sci, every: k.every, gpos: k.gpos }
+    : { id: k.id, kind: k.kind, name: k.name, birth: k.birth, born: k.born, sex: k.sex, photo: k.photo, order: k.order });
+  const plants = new Set(out.kids.filter(k => k.kind === 'plant').map(k => k.id));
+  if (plants.size) { // 화단: 꾸민 모습과 식물 돌본 기록(물·영양제·분갈이)만
+    out.logs = (data.logs || []).filter(l => plants.has(l.kid) && ['water', 'feed', 'repot'].includes(l.type)).map(l => ({ kid: l.kid, type: l.type, date: l.date }));
+    if (data.gdeco) out.gdeco = data.gdeco; if (data.gmap) out.gmap = data.gmap;
+  }
   return out;
 }
 const homeName = data => { const k = data && Array.isArray(data.kids) && data.kids[0]; return k && k.name ? String(k.name).slice(0, 20) + '네' : '아기네'; };
