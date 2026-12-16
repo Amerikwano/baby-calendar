@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.38.3';
+const APP_VERSION = '0.38.4';
 const S = Schedule, $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -1693,7 +1693,7 @@ async function load() { const s = await api('/api/state'); rev = s.rev; db = Obj
     if (local && bound && started) famPull();
     if (local) { waitPoll(); famRestore(); famCredsSave(); } // 카카오로 로그인해 둔 사람은 들어가 있는 가족 수첩과 놀러 갈 집을 다시 맞춘다 // 새 기기에서 로그인하면 들어가 있던 가족 수첩을 다시 연다
     hideSplash(); if (local) { checkAuth(); if (!soc) resumeSocial(); }
-    const bell = new URLSearchParams(location.search).has('alerts'), talkId = new URLSearchParams(location.search).get('talk'); if (bell || talkId) history.replaceState(null, '', location.pathname);
+    const bell = new URLSearchParams(location.search).has('alerts'), talkId = new URLSearchParams(location.search).get('talk'); if (bell || talkId) history.replaceState(null, '', location.pathname + (ONLY ? '?only=baby' : ''));
     if (talkId && local) setTimeout(() => talkOpen(talkId), 500);
     if (bell && started) setTimeout(alertsDlg, 1500);
     if (local && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

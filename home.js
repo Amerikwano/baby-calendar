@@ -287,7 +287,7 @@ function familyDlg() {
 async function joinCheck() {
   const q = new URLSearchParams(location.search), saved = jget('baby-join');
   let j = Fam.parseJoin(q.get('join'));
-  if (j) history.replaceState(null, '', location.pathname);
+  if (j) history.replaceState(null, '', location.pathname + (ONLY ? '?only=baby' : ''));
   else if (saved && Date.now() - saved.t < 30 * 60000) j = { home: saved.home, code: saved.code }; // 로그인하러 갔다 돌아왔다
   jput('baby-join', null);
   if (!j) { if (waits.length && !started && !visits.length) { join = Object.assign({}, waits[0], { wait: waits[0].ticket }); waitPoll(); return true; } return false; }
@@ -532,7 +532,7 @@ async function famForms(f) {
   else if (k === 'vnick') await saveVnick(f);
   else if (k === 'pastejoin') {
     const m = /[?&]join=([0-9a-f]{24}\.[0-9a-f]{24})/.exec(f.querySelector('[name=u]').value || ''); if (!m) { toast('초대 링크가 아니에요. 카카오톡에서 받은 링크를 그대로 붙여 넣어 주세요.'); return true; }
-    dlg.close(); history.replaceState(null, '', location.pathname + '?join=' + m[1]); if (await joinCheck()) render();
+    dlg.close(); history.replaceState(null, '', location.pathname + '?' + (ONLY ? 'only=baby&' : '') + 'join=' + m[1]); if (await joinCheck()) render();
   }
   else return false;
   return true;

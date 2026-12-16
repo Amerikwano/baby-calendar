@@ -1,5 +1,5 @@
 // 수정할 때 CACHE와 index.html의 APP_VERSION을 함께 올린다.
-const CACHE = 'baby-notebook-v0.38.3';
+const CACHE = 'baby-notebook-v0.38.4';
 const FILES = ['./', 'index.html', 'schedule.js', 'pet.js', 'couple.js', 'me.js', 'base-benefits.js', 'base-tips.js', 'local.js', 'regions.js', 'family.js', 'hospitals.js', 'drive.js', 'login.js', 'share.js', 'icons.js', 'care.js', 'album.js', 'notice.js', 'bell.js', 'swipe.js', 'media.js', 'viewer.js', 'sync.js', 'home.js', 'onboard.js', 'app.js', 'app.css', 'manifest.webmanifest', 'manifest-baby.webmanifest', 'icon-baby-192.png', 'apple-touch-icon-baby.png', 'icon-192.png', 'apple-touch-icon.png'];
 importScripts('schedule.js', 'pet.js', 'couple.js', 'me.js', 'family.js', 'local.js', 'notice.js');
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -54,5 +54,5 @@ self.addEventListener('push', e => e.waitUntil(notify()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const talk = String(e.notification.tag || '').startsWith('talk:') ? e.notification.tag : ''; // 좋아요·댓글 알림이면 그 집 일기로
-  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { const c = l.find(x => x.url.startsWith(self.registration.scope)); if (c) { c.postMessage(talk || 'alerts'); return c.focus(); } return clients.openWindow(talk ? './?talk=' + talk.slice(5) : './?alerts'); }));
+  e.waitUntil(Promise.all([clients.matchAll({ type: 'window', includeUncontrolled: true }), Local.getKV('only').catch(() => '')]).then(([l, only]) => { const pre = only ? './?only=baby&' : './?'; const c = l.find(x => x.url.startsWith(self.registration.scope)); if (c) { c.postMessage(talk || 'alerts'); return c.focus(); } return clients.openWindow(talk ? pre + 'talk=' + talk.slice(5) : pre + 'alerts'); }));
 });
