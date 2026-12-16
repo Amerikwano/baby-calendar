@@ -61,10 +61,11 @@ async function talkPrime(list) {
 async function famPushReg() {
   if (typeof push === 'undefined') return;
   const e = push.state === 'on' && push.sub ? push.sub.endpoint : '', homes = (bound ? [bound] : []).concat(visits), was = jget('baby-push-reg') || {};
-  const done = new Set(was.e === e ? was.homes || [] : []), todo = homes.filter(h => !done.has(h.id));
+  const o = ONLY || '', cats = ONLY ? [ONLY] : null; // 육아 전용 앱은 아기 수첩의 좋아요·댓글만 받는다
+  const done = new Set(was.e === e && (was.o || '') === o ? was.homes || [] : []), todo = homes.filter(h => !done.has(h.id));
   if (was.e && was.e !== e) for (const h of homes) await famCall(h, 'push', { body: { endpoint: e } }).catch(() => { });
-  for (const h of todo) if (e) { try { await famCall(h, 'push', { body: { endpoint: e } }); done.add(h.id); } catch { } }
-  localStorage.setItem('baby-push-reg', JSON.stringify({ e, homes: [...done].filter(id => homes.some(h => h.id === id)) }));
+  for (const h of todo) if (e) { try { await famCall(h, 'push', { body: { endpoint: e, cats } }); done.add(h.id); } catch { } }
+  localStorage.setItem('baby-push-reg', JSON.stringify({ e, o, homes: [...done].filter(id => homes.some(h => h.id === id)) }));
 }
 // 내 별명(엄마, 아빠, 이모 …). 댓글과 가족 목록에 보인다.
 // 별명은 수첩 종류마다 따로(아기 수첩은 기본 별명)

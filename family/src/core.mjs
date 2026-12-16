@@ -163,7 +163,7 @@ export class HomeCore {
     const was = await this.s.get('pend:' + rid); // 같은 사람이 다시 열면 기다리던 것을 이어 간다
     await this.s.put('pend:' + rid, { rid, role: i.role, cat: i.cat || null, nick: nick.trim(), k: w.k, kname: w.kname, kimg: w.kimg, kp: w.kp, at: was ? was.at : this.now, t: await sha(ticket), by: i.by, inv: i.h, ok: Boolean(was && was.ok) });
     i.used = w.k; await this.s.put('inv:' + i.h, (({ h, ...x }) => x)(i));
-    if (!was) await this.ping({ id: '' }, true); // 함께 쓰는 가족에게 승인 요청 알림
+    if (!was) await this.ping({ id: '' }, true, i.cat || 'all'); // 함께 쓰는 가족에게 승인 요청 알림
     return [202, { wait: true, ticket, name: i.cat ? nameFor(await this.data(), [i.cat]) : meta.name, role: i.role }];
   }
   // 승인을 기다리는 사람들 (오래된 것은 지운다)
@@ -268,14 +268,15 @@ export class HomeCore {
     if (!idOk(id)) return null; const key = `ph:${id}:${thumb ? 't' : 'f'}`, b = await this.getBig(key);
     return b ? { type: (await this.s.get(key + ':type')) || 'image/jpeg', bytes: b } : null;
   }
-  async talk(me) {
+  async talk(me, only) {
     const notes = [...(await this.s.list({ prefix: 'note:' })).values()], likes = {};
     for (const k of (await this.s.list({ prefix: 'like:' })).keys()) { const [t, who] = k.slice(5).split('|'); (likes[t] = likes[t] || []).push(who); }
     const ms = await this.members(), one = me && me.cats && me.cats.length === 1 ? me.cats[0] : null;
     const nicks = Object.fromEntries(ms.map(m => [m.id, (one && m.nicks && m.nicks[one]) || m.nick])), nicksBy = Object.fromEntries(ms.filter(m => m.nicks).map(m => [m.id, m.nicks]));
     let ns = notes;
-    if (me && me.cats) { // 볼 수 있는 수첩의 일기·사진에 달린 것만
-      const d = scope(await this.data(), me.cats), ok = new Set((d.diary || []).map(x => 'd:' + x.id).concat((d.photos || []).concat(d.faces || []).map(x => 'p:' + x.id)));
+    const q = only && only.length ? only.filter(c => CATS.includes(c)) : null, cats = me && me.cats ? (q ? me.cats.filter(c => q.includes(c)) : me.cats) : q;
+    if (cats) { // 볼 수 있는(또는 고른) 수첩의 일기·사진에 달린 것만
+      const d = scope(await this.data(), cats), ok = new Set((d.diary || []).map(x => 'd:' + x.id).concat((d.photos || []).concat(d.faces || []).map(x => 'p:' + x.id)));
       ns = notes.filter(n => ok.has(n.target)); Object.keys(likes).forEach(t => { if (!ok.has(t)) delete likes[t]; });
     }
     // 함께 쓰는 가족에게는 승인을 기다리는 사람도 알려 준다(휴대폰 알림용)
@@ -283,7 +284,7 @@ export class HomeCore {
   }
   async like(me, b) {
     if (!b || !targetOk(b.target)) return [400, { error: 'target' }];
-    const k = `like:${b.target}|${me.id}`; if (b.on) { if (!await this.s.get(k)) await this.ping(me, true); await this.s.put(k, 1); } else await this.s.delete(k);
+    const k = `like:${b.target}|${me.id}`; if (b.on) { if (!await this.s.get(k)) await this.ping(me, true, await this.targetCat(b.target)); await this.s.put(k, 1); } else await this.s.delete(k);
     return this.talk(me);
   }
   async note(me, b) {
@@ -292,7 +293,7 @@ export class HomeCore {
     let parent = '';
     if (b.parent) { const p = all.get('note:' + b.parent); if (!p || p.target !== b.target) return [400, { error: 'parent' }]; parent = p.parent || p.id; } // 대댓글의 대댓글은 같은 댓글 아래에 붙인다
     const n = { id: rand(8), target: b.target, parent, who: me.id, nick: me.nick, text: b.text.trim(), at: this.now };
-    await this.s.put('note:' + n.id, n); await this.ping(me, false); return this.talk(me);
+    await this.s.put('note:' + n.id, n); await this.ping(me, false, await this.targetCat(b.target)); return this.talk(me);
   }
   async unnote(me, b) {
     const n = b && typeof b.id === 'string' && await this.s.get('note:' + b.id); if (!n) return [404, { error: 'note' }];
@@ -301,15 +302,22 @@ export class HomeCore {
     await this.s.delete(['note:' + n.id, ...kids]); return this.talk(me);
   }
   // 좋아요·댓글이 달리면 다른 가족의 휴대폰에 알린다(하트는 함께 쓰는 가족에게만). 잠시 모았다가 한 번에 보낸다.
-  async ping(me, editorsOnly) {
-    const to = [...(await this.s.list({ prefix: 'm:' })).values()].filter(m => m.push && m.id !== me.id && (!editorsOnly || EDIT.includes(m.role))).map(m => m.push);
+  // cat: 알림이 생긴 수첩 종류. 알림 받을 수첩을 정해 둔 기기(육아 전용 앱 등)에는 그 종류만 알린다.
+  async ping(me, editorsOnly, cat) {
+    const to = [...(await this.s.list({ prefix: 'm:' })).values()].filter(m => m.push && m.id !== me.id && (!editorsOnly || EDIT.includes(m.role)) && (!m.pushCats || (cat && m.pushCats.includes(cat)))).map(m => m.push);
     if (!to.length) return;
     const q = new Set((await this.s.get('pingq')) || []); to.forEach(e => q.add(e)); await this.s.put('pingq', [...q].slice(-60)); this.wantAlarm = true;
+  }
+  // 좋아요·댓글이 달린 일기·사진이 어느 수첩 것인지('all' = 모두의 기록)
+  async targetCat(target) {
+    const d = await this.data(), id = target.slice(2), list = target[0] === 'd' ? d.diary || [] : (d.photos || []).concat(d.faces || []);
+    const x = list.find(y => String(y.id) === id), k = x && (d.kids || []).find(y => y.id === x.kid);
+    return k ? catOf(k) : 'all';
   }
   async takePings() { const q = (await this.s.get('pingq')) || []; await this.s.delete('pingq'); return q; }
   async setPush(me, b) {
     const e = b && b.endpoint; if (e && !endpointOk(e)) return [400, { error: 'endpoint' }];
-    const x = await this.s.get('m:' + me.h); if (e) x.push = e; else delete x.push; await this.s.put('m:' + me.h, x); return [200, { ok: true }];
+    const x = await this.s.get('m:' + me.h), c = Array.isArray(b.cats) ? b.cats.filter(y => CATS.includes(y)) : []; if (e) x.push = e; else delete x.push; if (e && c.length) x.pushCats = c; else delete x.pushCats; await this.s.put('m:' + me.h, x); return [200, { ok: true }];
   }
   async rename(me, b) {
     if (!b || !nickOk(b.nick)) return [400, { error: 'nick' }];
@@ -358,7 +366,7 @@ export class HomeCore {
       if (what === 'approve' && m === 'POST') { if (!EDIT.includes(me.role)) return [403, { error: 'role' }]; return this.approve(await body()); }
       if (what === 'uninvite' && m === 'POST') { if (!EDIT.includes(me.role)) return [403, { error: 'role' }]; return this.uninvite(await body()); }
       if (what === 'link' && m === 'POST') return this.link(me, await body());
-      if (what === 'talk' && m === 'GET') return this.talk(me);
+      if (what === 'talk' && m === 'GET') return this.talk(me, (url.searchParams.get('cats') || '').split(',').filter(Boolean));
       if (what === 'like' && m === 'POST') return this.like(me, await body());
       if (what === 'note' && m === 'POST') return this.note(me, await body());
       if (what === 'unnote' && m === 'POST') return this.unnote(me, await body());

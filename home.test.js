@@ -190,3 +190,19 @@ test('가족 수첩 서버: 예전에 지워 서버에 남은 사진을 한 번 
   assert.equal([...m.keys()].filter(k => k.startsWith('ph:')).every(k => k.includes(P)), true);
   assert.equal(m.get('meta').bytes, 1000); assert.equal(m.get('meta').swept, 1);
 });
+
+test('가족 수첩 서버: 육아 전용 앱은 아기 수첩의 좋아요·댓글만 알린다', async () => {
+  const { call, who, enter, homes } = await server();
+  const data = Object.assign({}, DATA, { kids: DATA.kids.concat({ id: 'pt', name: '나비', kind: 'cat', birth: '2024-01-01', born: true }), diary: [{ id: 'd1', kid: 'k1' }, { id: 'd2', kid: 'pt' }] });
+  const made = (await call('/new', { method: 'POST', body: { nick: '엄마', data, tok: await who('mom4', '김엄마') } })).body, H = `/h/${made.home}`, own = made.token;
+  const inv = (await call(H + '/invite', { method: 'POST', token: own, body: { role: 'editor' } })).body.code;
+  const dad = await enter(H, inv, '아빠', await who('dad4', '박아빠'), own);
+  await call(H + '/push', { method: 'POST', token: dad.token, body: { endpoint: 'https://web.push.apple.com/dad', cats: ['baby'] } });
+  const m = homes.get(made.home).m, pq = () => { const q = m.get('pingq') || []; m.delete('pingq'); return q; }; pq();
+  await call(H + '/like', { method: 'POST', token: own, body: { target: 'd:d2', on: true } }); assert.deepEqual(pq(), []); // 반려동물 일기
+  await call(H + '/like', { method: 'POST', token: own, body: { target: 'd:d1', on: true } }); assert.deepEqual(pq(), ['https://web.push.apple.com/dad']); // 아기 일기
+  await call(H + '/note', { method: 'POST', token: own, body: { target: 'd:d2', text: '귀여워' } }); assert.deepEqual(pq(), []);
+  const t = (await call(H + '/talk?cats=baby', { token: dad.token })).body;
+  assert.deepEqual(Object.keys(t.likes), ['d:d1']); assert.equal(t.notes.length, 0);
+  assert.equal((await call(H + '/talk', { token: dad.token })).body.notes.length, 1);
+});

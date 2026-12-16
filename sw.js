@@ -1,5 +1,5 @@
 // 수정할 때 CACHE와 index.html의 APP_VERSION을 함께 올린다.
-const CACHE = 'baby-notebook-v0.38.5';
+const CACHE = 'baby-notebook-v0.38.6';
 const FILES = ['./', 'index.html', 'schedule.js', 'pet.js', 'couple.js', 'me.js', 'base-benefits.js', 'base-tips.js', 'local.js', 'regions.js', 'family.js', 'hospitals.js', 'drive.js', 'login.js', 'share.js', 'icons.js', 'care.js', 'album.js', 'notice.js', 'bell.js', 'swipe.js', 'media.js', 'viewer.js', 'sync.js', 'home.js', 'onboard.js', 'app.js', 'app.css', 'manifest.webmanifest', 'manifest-baby.webmanifest', 'icon-baby-192.png', 'apple-touch-icon-baby.png', 'icon-192.png', 'apple-touch-icon.png'];
 importScripts('schedule.js', 'pet.js', 'couple.js', 'me.js', 'family.js', 'local.js', 'notice.js');
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -18,9 +18,9 @@ const localNow = () => { const d = new Date(Date.now() + 90000), p = n => String
 // 가족 수첩의 새 좋아요·댓글. 내가 한 것과 이미 알린 것은 빼고, 처음에는 오래된 것을 알리지 않는다.
 async function talkNews() {
   const c = await Local.getKV('fam-creds'); if (!c || !c.list || !c.list.length) return null;
-  const seen = new Set((await Local.getKV('talk-seen')) || []), first = false, news = [], now = Date.now(); // 처음 것은 앱이 미리 적어 둔다(talkPrime)
+  const only = await Local.getKV('only').catch(() => ''), seen = new Set((await Local.getKV('talk-seen')) || []), first = false, news = [], now = Date.now(); // 처음 것은 앱이 미리 적어 둔다(talkPrime)
   for (const h of c.list) {
-    let t; try { const r = await fetch(`${c.url}/h/${h.id}/talk`, { headers: { authorization: 'Bearer ' + h.token } }); if (!r.ok) continue; t = await r.json(); } catch { continue; }
+    let t; try { const r = await fetch(`${c.url}/h/${h.id}/talk${only ? '?cats=baby' : ''}`, { headers: { authorization: 'Bearer ' + h.token } }); if (!r.ok) continue; t = await r.json(); } catch { continue; }
     const nick = id => (t.nicks || {})[id] || '가족';
     for (const n of t.notes || []) { const k = 'n:' + n.id; if (seen.has(k)) continue; seen.add(k); if (n.who !== h.mid && now - n.at < 3600000 * (first ? 1 : 72)) news.push({ h, note: true, nick: (t.nicks || {})[n.who] || n.nick, text: n.text }); }
     for (const p of t.pending || []) { const k = 'p:' + h.id + p.rid; if (seen.has(k)) continue; seen.add(k); news.push({ h, ask: true, nick: p.nick, kname: p.kname }); }
