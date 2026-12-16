@@ -464,3 +464,8 @@ body.gaming{overflow:hidden}
 .house.gbedc{margin-top:0;padding:0 0 14px;border-radius:22px;overflow:hidden}
 .house.gbedc .minibed{display:block;width:100%;height:auto;margin-bottom:4px}
 .house.gbedc b{margin-top:2px}
+
+.gmini .md{width:6px;height:6px;margin:-3px;border-radius:2px;background:#8a5d3b;box-shadow:0 0 0 1px #fff}
+.gmini .mf{width:8px;height:4px;margin:-2px -4px;border-radius:2px;background:#cfc6b4}
+.gmini .mv{position:absolute}
+.gsize em{font-style:normal;font-weight:400;font-size:12px;color:#7a685d;margin-left:4px}

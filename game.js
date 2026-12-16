@@ -64,10 +64,10 @@ function gameDraw() {
     <div class="gworld" style="width:${gm.W}px;height:${gm.H}px"><div class="gfence"></div><div class="gground"></div>${ps.map(gcell).join('')}${gm.deco.map(dcell).join('')}<i class="bfly b1"></i><i class="bfly b2"></i><div class="ghero">${HERO}</div></div>
     <div class="ghud"><button type="button" class="gbtn" data-g="exit" aria-label="화단에서 나가기">${icon('left')}</button><span><b>${gm.view ? esc(gm.view.name || '놀러 온 화단') : gm.edit ? '화단 꾸미기' : '우리 화단'}</b><em id="gsub"></em></span>${gm.view ? '' : `<button type="button" class="btn ${gm.edit ? 'main' : ''} gedit" data-g="edit">${gm.edit ? '완료' : '꾸미기'}</button>`}</div>
     <div class="gjoy" hidden><i></i></div>
-    <div class="gpanel ${gm.edit ? 'wide' : ''}" id="gpanel" aria-live="polite"></div>`;
+    <div class="gpanel ${gm.edit ? 'wide' : ''}" id="gpanel" aria-live="polite"></div>${gm.edit ? '<div class="gmini" aria-hidden="true"></div>' : ''}`;
   gm.near = undefined; gameSub(); if (gm.edit) gamePalette(); gm.t = performance.now();
 }
-const gamePalette = () => { $('#gpanel').hidden = false; $('#gpanel').innerHTML = `<div class="gsize"><span>맵 크기</span><button type="button" data-g="size" data-d="-1">줄이기</button><button type="button" data-g="size" data-d="1">넓히기</button></div><div class="gpal">${Object.entries(DECO).map(([t, [n, w, h, svg]]) => `<button type="button" data-g="add" data-t="${t}" aria-label="${n} 놓기"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${svg}</svg><span>${n}</span></button>`).join('')}</div>`; };
+const gamePalette = () => { $('#gpanel').hidden = false; $('#gpanel').innerHTML = `<div class="gsize"><span>맵 크기 <em id="gsz"></em></span><button type="button" data-g="size" data-d="-1">줄이기</button><button type="button" data-g="size" data-d="1">넓히기</button></div><div class="gpal">${Object.entries(DECO).map(([t, [n, w, h, svg]]) => `<button type="button" data-g="add" data-t="${t}" aria-label="${n} 놓기"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${svg}</svg><span>${n}</span></button>`).join('')}</div>`; };
 function gameDown(e) {
   if (!gm) return;
   // 조이스틱: 화면을 누른 자리에 생기고, 누른 채로 미는 쪽으로 걷는다. 그냥 누르기만 하면 움직이지 않는다.
@@ -175,7 +175,17 @@ function gameLoop(now) {
     if (near !== gm.near) { gm.near = near; gm.el.querySelectorAll('.gp').forEach(c => c.classList.toggle('near', c.dataset.gid === near)); gamePanel(); }
   } else { h.style.left = (gm.x - 33) + 'px'; h.style.top = `${GT + gm.y - 94}px`; }
   world.style.transform = `translate(${-gm.cx}px,${-gm.cy}px)`;
+  if (gm.edit) gameMini();
   requestAnimationFrame(gameLoop);
+}
+// 꾸미기 때 왼쪽 위 지도: 맵이 클수록 지도도 커진다. 식물(초록), 장식(갈색), 바닥(회색), 나(빨강), 지금 보이는 곳(네모)
+function gameMini() {
+  const m = gm.el.querySelector('.gmini'); if (!m) return; const k = Math.min(.09, 170 / gm.W, 150 / gm.H);
+  const at = (x, y, c) => `<i class="${c}" style="left:${(x * k).toFixed(1)}px;top:${(y * k).toFixed(1)}px"></i>`;
+  m.style.width = (gm.W * k) + 'px'; m.style.height = (gm.H * k) + 'px'; m.style.background = `linear-gradient(#bfe3f3 ${GT * k}px,#8cc665 ${GT * k}px)`;
+  m.innerHTML = `<i class="mv" style="left:${gm.cx * k}px;top:${gm.cy * k}px;width:${innerWidth * k}px;height:${innerHeight * k}px"></i>`
+    + gm.deco.map(d => at(d.x, GT + d.y - 4, FLAT.includes(d.t) ? 'mf' : 'md')).join('') + gm.ids.map(id => at(gm.pos[id].x, GT + gm.pos[id].y, 'mp')).join('') + at(gm.x, GT + gm.y, 'mh');
+  const z = $('#gsz'); if (z) z.textContent = `가로 ${(gm.W / innerWidth).toFixed(1)}배 · 세로 ${(gm.H / innerHeight).toFixed(1)}배`;
 }
 // 식물 들기/내려놓기: 든 식물은 캐릭터를 따라다니고, 내려놓으면 그 자리를 저장한다
 async function gameCarry() {
