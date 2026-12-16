@@ -371,9 +371,9 @@ body.gaming{overflow:hidden}
 .game .cloud::before{content:'';position:absolute;left:20px;top:-16px;width:42px;height:36px;border-radius:50%;background:#fff}
 .game .c1{top:13%}.game .c2{top:25%;animation-duration:70s;animation-delay:-30s;scale:.7}
 @keyframes gcloud{to{left:110%}}
-.gworld{position:absolute;left:0;top:0;bottom:0;will-change:transform}
-.gground{position:absolute;left:0;right:0;top:58%;bottom:0;background:linear-gradient(#a7d57f 0,#86bf60 52px,#dcc596 53px,#cfb37f)}
-.gfence{position:absolute;left:0;right:0;top:calc(58% - 52px);height:54px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='30'%3E%3Crect y='11' width='18' height='4' fill='%23d6b07a'/%3E%3Crect y='22' width='18' height='4' fill='%23d6b07a'/%3E%3Cpath d='M5 30V8l4-5 4 5v22z' fill='%23f7e8cc' stroke='%23b88f5c'/%3E%3C/svg%3E") repeat-x left bottom/32px 54px}
+.gworld{position:absolute;left:0;top:0;will-change:transform}
+.gground{position:absolute;left:0;right:0;top:230px;bottom:0;background:radial-gradient(circle at 20% 30%,#9fd27a 0 2px,transparent 3px) 0 0/46px 38px,radial-gradient(circle at 70% 70%,#7fb85b 0 2px,transparent 3px) 0 0/60px 52px,linear-gradient(#a7d57f,#8cc665 240px,#86bf60)}
+.gfence{position:absolute;left:0;right:0;top:178px;height:54px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='30'%3E%3Crect y='11' width='18' height='4' fill='%23d6b07a'/%3E%3Crect y='22' width='18' height='4' fill='%23d6b07a'/%3E%3Cpath d='M5 30V8l4-5 4 5v22z' fill='%23f7e8cc' stroke='%23b88f5c'/%3E%3C/svg%3E") repeat-x left bottom/32px 54px}
 .game .gp{position:absolute;top:calc(58% - 168px);width:160px;display:grid;justify-items:center;padding:0;z-index:2}
 .game .gp .plot{height:200px}
 .game .gp .plot::after{display:none}
@@ -444,3 +444,9 @@ body.gaming{overflow:hidden}
 .game .gp.lifted .plot{transform:translateY(-26px) scale(.86);transform-origin:50% 100%;filter:drop-shadow(0 10px 6px #0003)}
 .game .gp.lifted b{display:none}
 .ghero.carry .arm{transform:rotate(-150deg)}
+
+.gmini{position:absolute;left:12px;top:calc(72px + env(safe-area-inset-top));width:110px;z-index:5;border-radius:10px;overflow:hidden;background:linear-gradient(#bfe3f3 0,#bfe3f3 20%,#8cc665 20%);box-shadow:0 0 0 2px #fffaf0,0 2px 8px #0003;pointer-events:none}
+.gmini i{position:absolute;display:block}
+.gmini .mp{width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#2f7a2a;box-shadow:0 0 0 1.5px #fff}
+.gmini .mh{width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#e2453d;box-shadow:0 0 0 2px #fff;z-index:2}
+.gmini .mv{border:1.5px solid #fffc;border-radius:3px;background:#ffffff26}
