@@ -409,7 +409,7 @@ body.gaming{overflow:hidden}
 .gpad .gbtn{width:60px;height:60px}
 .gpanel{position:absolute;left:150px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:60px;z-index:5;background:#fffaf0f2;border-radius:20px;box-shadow:0 2px 10px #0002;padding:8px 10px;display:grid;gap:6px;align-content:center}
 .gname b{font-size:15px;margin-right:6px}.gname em{font-style:normal;font-size:12px;color:#7a685d}
-.gacts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gacts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .gacts button{display:grid;justify-items:center;gap:2px;padding:6px 2px;border:0;border-radius:14px;background:#f3ece0;color:var(--c);font:inherit;font-size:12px;font-weight:700}
 .gacts button.off{opacity:.45}
 .ghint{font-size:13px;color:#7a685d}
