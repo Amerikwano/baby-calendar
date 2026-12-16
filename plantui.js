@@ -156,16 +156,20 @@ TOOL.repot = '<svg viewBox="0 0 24 48" aria-hidden="true"><rect x="10.5" y="0" w
 // 위쪽: 하나를 고르는 대신 화단 전체
 function gardenHead() {
   const n = plantsAll().length, t = thirsty().length;
-  return `<button class="me" data-act="kids" aria-label="우리 화단, 식물 관리"><span class="av pet">${icon('leaf')}</span><span><b><span class="nm">우리 화단</span>${icon('down', 's')}</b><em>식물 ${n}개${t ? ` · 물 줄 식물 ${t}개` : ''}</em></span></button>`;
+  return `<button class="me" data-act="kids" aria-label="${esc(gName())}, 식물 관리"><span class="av pet">${icon('leaf')}</span><span><b><span class="nm">${esc(gName())}</span>${icon('down', 's')}</b><em>식물 ${n}개${t ? ` · 물 줄 식물 ${t}개` : ''}</em></span></button>`;
 }
 // 홈: 흙에 심은 식물들과 앞쪽 울타리. 누르면 그 식물을 골라 아래에 자세히 보여 준다.
 function garden() {
   const t = thirsty(), cur = K().id;
   const cell = k => { const w = Plant.water(k, db.logs, today()), anim = waterAnim.includes(k.id), sp = Plant.nameOf(k); return `<button type="button" class="gp ${anim ? (careType === 'water' ? waterPrev[k.id] : plantState(k)) + ' wet act-' + careType : plantState(k)} ${k.id === cur ? 'on' : ''}" data-act="pot" data-id="${k.id}" aria-label="${esc(k.name)}${sp ? ', ' + esc(sp) : ''}, ${w.left > 0 ? '물 주기 ' + w.left + '일 남음' : '물 줄 날'}"><span class="plot"><svg class="art" viewBox="0 0 100 100" aria-hidden="true">${plantArt(k)}<g class="dewd">${DEW}</g><ellipse cx="50" cy="93.5" rx="14" ry="3.2" fill="#85593a"/></svg><span class="can t-${anim ? careType : 'water'}">${anim ? TOOL[careType] : ''}</span><span class="drops"><i></i><i></i><i></i><i></i></span></span><b>${esc(k.name)}</b>${sp && sp !== k.name ? `<em>${esc(sp)}</em>` : ''}<span class="chip ${w.left <= 0 ? 'hot' : ''}">${w.left > 0 ? 'D-' + w.left : w.left === 0 ? '오늘 물' : -w.left + '일 지남'}</span></button>`; };
-  return `<section class="garden"><div class="row between"><h2>우리 화단</h2><div class="row">${t.length > 1 ? `<button class="btn" data-act="waterall">${icon('water', 's')}${t.length}개 모두 물 주기</button>` : ''}<button type="button" class="btn main" data-act="game">입장하기</button><button type="button" class="sq" data-act="addplant" aria-label="식물 더하기">${icon('plus')}</button></div></div><div class="gbed">${plantsAll().map(cell).join('')}</div></section>`;
+  return `<section class="garden"><div class="row between"><button type="button" class="gtitle" data-act="gname" aria-label="화단 이름 바꾸기"><h2>${esc(gName())}</h2>${icon('memo', 's')}</button><div class="row">${t.length > 1 ? `<button class="btn" data-act="waterall">${icon('water', 's')}${t.length}개 모두 물 주기</button>` : ''}<button type="button" class="btn main" data-act="game">입장하기</button><button type="button" class="sq" data-act="addplant" aria-label="식물 더하기">${icon('plus')}</button></div></div><div class="gbed">${plantsAll().map(cell).join('')}</div></section>`;
 }
 
 // 홈: 물 줄 날과 관리 요약
+// 화단 이름: 내가 정하고, 놀러 온 사람에게도 이 이름으로 보인다
+const gName = () => db.gname || '우리 화단';
+function gnameDlg() { openDlg(`<form data-form="none"><h2>화단 이름</h2><input name="gname" maxlength="16" placeholder="예: 몬몬이네 정원" autocomplete="off" value="${esc(db.gname || '')}"><p class="sub">놀러 온 사람에게도 이 이름으로 보여요. 비우면 '우리 화단'이에요.</p><button type="button" class="btn main" data-act="gnamesave">저장</button></form>`); }
+async function gnameSave() { const v = (dlg.querySelector('[name=gname]').value || '').trim().slice(0, 16); if (await save(d => { if (v) d.gname = v; else delete d.gname; })) { dlg.close(); render(); toast('화단 이름을 바꿨어요'); } }
 function plantCard(k) {
   const w = Plant.water(k, db.logs, today()), info = Plant.PLANTS[k.plant], sp = Plant.nameOf(k);
   const head = w.left > 0 ? `D-${w.left}` : w.left === 0 ? '오늘 물 줄 날' : `${-w.left}일 지남`;

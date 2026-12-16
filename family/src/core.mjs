@@ -60,7 +60,7 @@ export function unscope(stored, mine, cats) {
   out.kids = (stored.kids || []).filter(k => !inCats(k, cats)).concat(myKids);
   const first = myKids[0] && myKids[0].id;
   LISTS.forEach(n => { out[n] = (stored[n] || []).filter(x => !ids.has(x.kid)).concat((mine[n] || []).map(x => x.kid ? x : Object.assign({}, x, { kid: first })).filter(x => ids.has(x.kid))); });
-  if (cats.includes('plant')) ['gdeco', 'gmap'].forEach(n => { if (mine[n] !== undefined) out[n] = mine[n]; }); // 화단 꾸미기는 식물 수첩 것
+  if (cats.includes('plant')) ['gdeco', 'gmap', 'gname'].forEach(n => { if (mine[n] !== undefined) out[n] = mine[n]; }); // 화단 꾸미기는 식물 수첩 것
   return out;
 }
 const nameFor = (data, cats) => homeName(scope(data, cats));
@@ -74,7 +74,7 @@ export function forViewer(data) {
   const plants = new Set(out.kids.filter(k => k.kind === 'plant').map(k => k.id));
   if (plants.size) { // 화단: 꾸민 모습과 식물 돌본 기록(물·영양제·분갈이)만
     out.logs = (data.logs || []).filter(l => plants.has(l.kid) && ['water', 'feed', 'repot'].includes(l.type)).map(l => ({ kid: l.kid, type: l.type, date: l.date }));
-    if (data.gdeco) out.gdeco = data.gdeco; if (data.gmap) out.gmap = data.gmap;
+    ['gdeco', 'gmap', 'gname'].forEach(n => { if (data[n] !== undefined) out[n] = data[n]; });
   }
   return out;
 }

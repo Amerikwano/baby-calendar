@@ -411,7 +411,8 @@ async function openVisit(id, cat) {
     if (s.me && Fam.parentNick(s.me.nick) && !dlg.open) setTimeout(() => vnickDlg(true), 300); // 예전 버전에서 엄마·아빠로 덮인 별명은 바꿔 달라고 한다
     if (s.me && !s.me.linked && myTok()) famCall(v, 'link', { body: { tok: myTok() } }).catch(() => { });
     const ks = s.data.kids || [], k = (vis.data.kids || [])[0] || ks[0] || {}; Object.assign(v, { name: s.name, kid: { name: k.name, photo: k.photo, born: k.born, birth: k.birth }, kids: ks.map(x => ({ kind: x.kind, name: x.name, photo: x.photo })), cats: [...new Set(ks.map(catOf))] }); jput('baby-visits', visits);
-    if (vis.cat === 'plant') { const d = vis.data; tab = 'visits'; render(); return gameOpen({ name: s.name, kids: d.kids, logs: d.logs, gdeco: d.gdeco, gmap: d.gmap }); }
+    if (vis.cat === 'plant') { const d = vis.data; tab = 'visits'; render(); if (d.gname) { vis.name = v.name = d.gname; jput('baby-visits', visits); }
+    return gameOpen({ name: d.gname || s.name, kids: d.kids, logs: d.logs, gdeco: d.gdeco, gmap: d.gmap }); }
     render();
   } catch (e) { if (e.status === 401) { visits = visits.filter(x => x.id !== id); jput('baby-visits', visits); vis = null; tab = started ? 'visits' : 'home'; render(); } toast(e.message); }
 }
