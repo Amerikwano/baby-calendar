@@ -362,3 +362,55 @@ nav div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minma
 @keyframes gglow{0%,30%{transform:translateX(-50%)}60%{filter:saturate(1.6) brightness(1.1) drop-shadow(0 0 6px #c9f29a);transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%)}}
 @keyframes glift{0%,20%{transform:translateX(-50%)}45%{transform:translate(-50%,-16px) rotate(-4deg)}60%{transform:translate(-50%,-16px) rotate(4deg)}85%,100%{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.gp.act-feed .can,.gp.act-repot .can,.gp .drops i,.gp.act-feed .art,.gp.act-repot .art{animation:none}}
+
+/* 화단 게임: 전체 화면 */
+body.gaming{overflow:hidden}
+.game{position:fixed;inset:0;z-index:80;background:linear-gradient(#a9daf2,#e6f5fb 58%);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:inherit}
+.game .sun{position:absolute;top:9%;right:12%;width:58px;height:58px;border-radius:50%;background:#ffd976;box-shadow:0 0 36px 8px #ffe9a0}
+.game .cloud{position:absolute;left:-140px;width:96px;height:28px;border-radius:20px;background:#fff;opacity:.92;animation:gcloud 46s linear infinite}
+.game .cloud::before{content:'';position:absolute;left:20px;top:-16px;width:42px;height:36px;border-radius:50%;background:#fff}
+.game .c1{top:13%}.game .c2{top:25%;animation-duration:70s;animation-delay:-30s;scale:.7}
+@keyframes gcloud{to{left:110%}}
+.gworld{position:absolute;left:0;top:0;bottom:0;will-change:transform}
+.gground{position:absolute;left:0;right:0;top:58%;bottom:0;background:linear-gradient(#a7d57f 0,#86bf60 52px,#dcc596 53px,#cfb37f)}
+.gfence{position:absolute;left:0;right:0;top:calc(58% - 52px);height:54px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='30'%3E%3Crect y='11' width='18' height='4' fill='%23d6b07a'/%3E%3Crect y='22' width='18' height='4' fill='%23d6b07a'/%3E%3Cpath d='M5 30V8l4-5 4 5v22z' fill='%23f7e8cc' stroke='%23b88f5c'/%3E%3C/svg%3E") repeat-x left bottom/32px 54px}
+.game .gp{position:absolute;top:calc(58% - 168px);width:160px;display:grid;justify-items:center;padding:0;z-index:2}
+.game .gp .plot{height:200px}
+.game .gp .plot::after{display:none}
+.game .gp .plot::before{left:22px;right:22px;bottom:12px;height:30px;border-radius:50%}
+.game .gp .art{width:168px;height:168px;bottom:22px}
+.game .gp b{position:absolute;top:calc(100% - 6px);font-size:14px;background:#fffaf0d9;padding:1px 8px;border-radius:9px}
+.game .gp.near b{background:#ffd976}
+.game .gp .can{width:52px;top:6px;right:0}.game .gp .can.t-feed{width:22px;bottom:30px;right:24%;top:auto}.game .gp .can.t-repot{width:24px;bottom:26px;right:16%;top:auto}
+.game .gp .drops{top:40px}.game .gp.act-feed .drops,.game .gp.act-repot .drops{top:auto;bottom:40px}
+.ghero{position:absolute;top:calc(58% + 92px - 96px);width:66px;z-index:3;pointer-events:none}
+.ghero svg{display:block;width:66px;height:94px;transform-origin:50% 100%}
+.ghero.flip svg{transform:scaleX(-1)}
+.ghero .gnick{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;background:#fff;border-radius:8px;padding:1px 7px;color:#4f3f3a;box-shadow:0 1px 3px #0002}
+.ghero .lg1,.ghero .lg2{transform-box:fill-box;transform-origin:50% 0}
+.ghero.walk .lg1{animation:gleg .32s ease-in-out infinite alternate}.ghero.walk .lg2{animation:gleg .32s ease-in-out infinite alternate-reverse}
+.ghero.walk svg{animation:gbob .32s ease-in-out infinite alternate}.ghero.walk.flip svg{animation-name:gbobf}
+.ghero .arm{transform-box:fill-box;transform-origin:50% 0}
+.ghero.work .arm{animation:garm .5s ease-in-out 5 alternate}.ghero.work svg{animation:gwork .5s ease-in-out 5 alternate}.ghero.work.flip svg{animation-name:gworkf}
+@keyframes gleg{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes gbob{to{transform:translateY(-3px)}}@keyframes gbobf{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-3px)}}
+@keyframes garm{to{transform:rotate(-70deg)}}
+@keyframes gwork{to{transform:rotate(6deg) translateY(2px)}}@keyframes gworkf{from{transform:scaleX(-1)}to{transform:scaleX(-1) rotate(6deg) translateY(2px)}}
+.bfly{position:absolute;top:34%;left:30%;width:16px;height:12px;z-index:3;animation:gfly 14s ease-in-out infinite alternate;pointer-events:none}
+.bfly::before,.bfly::after{content:'';position:absolute;top:0;width:8px;height:11px;border-radius:50%;background:#f6a6c1;animation:gwing .25s ease-in-out infinite alternate;transform-origin:100% 50%}
+.bfly::after{left:8px;transform-origin:0 50%;background:#f9c3d5}
+.b2{top:26%;left:62%;animation-duration:19s;animation-delay:-6s}.b2::before{background:#ffd976}.b2::after{background:#ffe7a0}
+@keyframes gwing{to{transform:scaleX(.3)}}
+@keyframes gfly{0%{translate:0 0}25%{translate:120px -30px}50%{translate:260px 20px}75%{translate:120px 50px}100%{translate:-80px -10px}}
+.ghud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:5}
+.ghud b{display:block;font-size:18px}.ghud em{font-style:normal;font-size:13px;color:#4f6a5a}
+.gbtn{width:52px;height:52px;border-radius:50%;border:0;background:#fffaf0ee;box-shadow:0 2px 8px #0002;display:grid;place-items:center;font-size:18px;color:#4f3f3a}
+.gpad{position:absolute;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:5}
+.gpad .gbtn{width:60px;height:60px}
+.gpanel{position:absolute;left:150px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:60px;z-index:5;background:#fffaf0f2;border-radius:20px;box-shadow:0 2px 10px #0002;padding:8px 10px;display:grid;gap:6px;align-content:center}
+.gname b{font-size:15px;margin-right:6px}.gname em{font-style:normal;font-size:12px;color:#7a685d}
+.gacts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gacts button{display:grid;justify-items:center;gap:2px;padding:6px 2px;border:0;border-radius:14px;background:#f3ece0;color:var(--c);font:inherit;font-size:12px;font-weight:700}
+.gacts button.off{opacity:.45}
+.ghint{font-size:13px;color:#7a685d}
+@media (prefers-reduced-motion:reduce){.game .cloud,.bfly,.bfly::before,.bfly::after,.ghero.walk svg,.ghero.walk .lg1,.ghero.walk .lg2{animation:none}}

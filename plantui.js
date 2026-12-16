@@ -67,12 +67,13 @@ const CARE = { water: ['물을 줬어요', '물 주기'], feed: ['영양제를 �
 const jo = (w, a, b) => (c => c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b)(String(w).charCodeAt(String(w).length - 1)); // 받침에 맞는 조사
 const didToday = (id, t) => db.logs.some(l => l.kid === id && l.type === t && l.date === today() && l.done !== false);
 const careWarn = (k, t) => toast(t === 'water' ? `${k.name}${jo(k.name, '은', '는')} 오늘 이미 물을 줬어요. 물을 더 주면 뿌리가 썩을 수 있어요.` : `${k.name}${jo(k.name, '은', '는')} 오늘 이미 ${CARE[t][1]}${jo(CARE[t][1], '을', '를')} 했어요.`);
+const careSave = (ids, type) => { const t = new Date().toTimeString().slice(0, 5); return save(x => { ids.forEach(id => x.logs.push({ id: uid(), kid: id, type, sub: '', date: today(), time: t, end: '', amount: '', memo: '', done: true })); }); };
 async function waterNow(ids, type = 'water') {
   ids = ids && ids.length ? ids : [K().id];
   const done = ids.filter(id => didToday(id, type)); ids = ids.filter(id => !didToday(id, type));
   if (!ids.length) return careWarn(kidOf(done[0]), type);
-  const t = new Date().toTimeString().slice(0, 5), prev = Object.fromEntries(ids.map(id => [id, plantState(kidOf(id))]));
-  if (!await save(x => { ids.forEach(id => x.logs.push({ id: uid(), kid: id, type, sub: '', date: today(), time: t, end: '', amount: '', memo: '', done: true })); })) return;
+  const prev = Object.fromEntries(ids.map(id => [id, plantState(kidOf(id))]));
+  if (!await careSave(ids, type)) return;
   waterPrev = prev; waterAnim = ids; careType = type; render();
   if (type === 'water') setTimeout(() => { ids.forEach(id => { const b = document.querySelector(`.gp[data-id="${id}"]`); if (b) b.className = b.className.replace(/\bs-\w+|\btoday\b/g, '').trim() + ' ' + plantState(kidOf(id)); }); }, 1100);
   setTimeout(() => { waterAnim = []; }, 2600);
@@ -161,7 +162,7 @@ function gardenHead() {
 function garden() {
   const t = thirsty(), cur = K().id;
   const cell = k => { const w = Plant.water(k, db.logs, today()), anim = waterAnim.includes(k.id), sp = Plant.nameOf(k); return `<button type="button" class="gp ${anim ? (careType === 'water' ? waterPrev[k.id] : plantState(k)) + ' wet act-' + careType : plantState(k)} ${k.id === cur ? 'on' : ''}" data-act="pot" data-id="${k.id}" aria-label="${esc(k.name)}${sp ? ', ' + esc(sp) : ''}, ${w.left > 0 ? '물 주기 ' + w.left + '일 남음' : '물 줄 날'}"><span class="plot"><svg class="art" viewBox="0 0 100 100" aria-hidden="true">${plantArt(k)}<g class="dewd">${DEW}</g><ellipse cx="50" cy="93.5" rx="14" ry="3.2" fill="#85593a"/></svg><span class="can t-${anim ? careType : 'water'}">${anim ? TOOL[careType] : ''}</span><span class="drops"><i></i><i></i><i></i><i></i></span></span><b>${esc(k.name)}</b>${sp && sp !== k.name ? `<em>${esc(sp)}</em>` : ''}<span class="chip ${w.left <= 0 ? 'hot' : ''}">${w.left > 0 ? 'D-' + w.left : w.left === 0 ? '오늘 물' : -w.left + '일 지남'}</span></button>`; };
-  return `<section class="garden"><div class="row between"><h2>우리 화단</h2><div class="row">${t.length > 1 ? `<button class="btn" data-act="waterall">${icon('water', 's')}${t.length}개 모두 물 주기</button>` : ''}<button type="button" class="sq" data-act="addplant" aria-label="식물 더하기">${icon('plus')}</button></div></div><div class="gbed">${plantsAll().map(cell).join('')}</div></section>`;
+  return `<section class="garden"><div class="row between"><h2>우리 화단</h2><div class="row">${t.length > 1 ? `<button class="btn" data-act="waterall">${icon('water', 's')}${t.length}개 모두 물 주기</button>` : ''}<button type="button" class="btn main" data-act="game">입장하기</button><button type="button" class="sq" data-act="addplant" aria-label="식물 더하기">${icon('plus')}</button></div></div><div class="gbed">${plantsAll().map(cell).join('')}</div></section>`;
 }
 
 // 홈: 물 줄 날과 관리 요약

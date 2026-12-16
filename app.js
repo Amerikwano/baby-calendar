@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.41.0';
+const APP_VERSION = '0.42.0';
 const S = Schedule, $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -870,9 +870,9 @@ function render() {
   const q = $('#main .pill'), qx = q ? q.scrollLeft : 0, mt = $('#main .mtabs'), mx = mt ? mt.scrollLeft : 0;
   const opened = [...document.querySelectorAll('#main details[open]')].map(x => x.dataset.key || 'all');
   if (tab === 'grow' && Couple.is(K())) tab = 'album';
-  if (Plant.is(K()) && ['diary', 'album', 'grow', 'money', 'evt', 'vax'].includes(tab) || tab === 'garden' && !Plant.is(K())) tab = 'home'; // 식물 수첩에는 없는 화면 // 연애 수첩은 하루 한 장이 없다
+  if (Plant.is(K()) && ['diary', 'album', 'grow', 'money', 'evt', 'vax'].includes(tab) || tab === 'garden') tab = 'home'; // 식물 수첩에는 없는 화면 // 연애 수첩은 하루 한 장이 없다
   $('#main').className = 'stack tab-' + tab;
-  $('#main').innerHTML = { home, garden, cal: calendar, diary: records, album, more, tips, money, evt: coupleEvents, vax, visits: visitsView, visit: visitView, grow: () => `<div class="albtop">${albSeg()}</div>` + growth() }[tab]();
+  $('#main').innerHTML = { home, cal: calendar, diary: records, album, more, tips, money, evt: coupleEvents, vax, visits: visitsView, visit: visitView, grow: () => `<div class="albtop">${albSeg()}</div>` + growth() }[tab]();
   document.querySelectorAll('#main details').forEach(x => { if (opened.includes(x.dataset.key || 'all')) x.open = true; });
   if ($('#main .pill')) $('#main .pill').scrollLeft = qx; if ($('#main .mtabs')) $('#main .mtabs').scrollLeft = mx;
   if (vw) viewRefresh();
@@ -1394,6 +1394,7 @@ async function moreActs(act, b, id) {
   else if (act === 'kids') kidsDlg();
   else if (act === 'pot') { if (id !== db.cur) await save(x => { x.cur = id; }); potDlg(id); }
   else if (act === 'potdo') potDo(d.t, id);
+  else if (act === 'game') gameOpen();
   else if (act === 'pickkid') { dlg.close(); if (id !== db.cur) { await save(x => { x.cur = id; }); albView = ''; albYear = ''; syncAI(); } }
   else if (act === 'report') reportDlg(d.d);
   else if (act === 'alerts') alertsDlg();
