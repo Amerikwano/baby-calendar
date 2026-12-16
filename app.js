@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.38.7';
+const APP_VERSION = '0.38.8';
 const S = Schedule, $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -277,7 +277,7 @@ function calendar() {
     <form class="addrow" data-form="quick"><input name="title" maxlength="80" autocomplete="off" aria-label="일정 제목" placeholder="${sm}월 ${sd}일 일정 추가하기"><button class="btn main">추가</button></form>
     <div class="row"><button class="btn" data-act="event">시간·메모와 함께 추가</button><button class="btn" data-act="write">일기 쓰기</button></div>
     ${s.diary.length ? `<div class="list">${s.diary.map(x => `<button class="item t-diary" data-act="write" data-id="${x.id}"><span class="dot"></span><span><b>${esc(x.body.slice(0, 40) || '사진 일기')}</b><span class="when">${stageOf(x.date, kidOf(x.kid))}</span></span><span class="chip">${many() ? esc(who(x.kid)) : '일기'}</span></button>`).join('')}</div>` : ''}</section>
-    <details ${schedOpen ? 'open' : ''} id="schedall"><summary>전체 ${schedName()} 보기</summary><div class="opts kinds">${SCHED_F.map(([k, n, f]) => `<label><input type="radio" name="schedf" value="${k}" ${schedF === k ? 'checked' : ''}><span>${n} ${all.filter(f).length}</span></label>`).join('')}</div>${(l => l.length ? `<div class="list">${l.map(itemRow).join('')}</div>` : '<p class="sub">해당하는 것이 없어요.</p>')(all.filter(SCHED_F.find(x => x[0] === schedF)[2]))}</details>`;
+    <details ${schedOpen ? 'open' : ''} id="schedall"><summary>전체 ${schedName()} 보기</summary><div class="opts kinds">${SCHED_F.map(([k, n, f]) => `<label><input type="radio" name="schedf" value="${k}" ${schedF === k ? 'checked' : ''}><span>${n} ${all.filter(f).length}</span></label>`).join('')}</div>${(l => l.length ? `<div class="list">${(schedMore ? l : l.slice(0, 5)).map(itemRow).join('')}</div>${l.length > 5 ? `<button type="button" class="btn" data-act="schedmore">${schedMore ? '접기' : `더보기 (${l.length - 5}개 더)`}</button>` : ''}` : '<p class="sub">해당하는 것이 없어요.</p>')(all.filter(SCHED_F.find(x => x[0] === schedF)[2]))}</details>`;
 }
 
 /* ── 기록 ── */
@@ -716,10 +716,10 @@ function spotList() {
 }
 document.addEventListener('input', e => { if (e.target.id === 'spotq') { spotQ = e.target.value; const l = $('#spotlist'); if (l) l.innerHTML = spotList(); fillKSpots(); } });
 // 전체 접종·검진: 기본은 시기가 지난 것을 숨기고, 고르면 지난 것만 또는 전체를 본다
-let schedF = 'now', schedOpen = false;
+let schedF = 'now', schedOpen = false, schedMore = false;
 const SCHED_F = [['now', '다가올 것', it => S.status(it, today()) !== 'late'], ['late', '시기 지남', it => S.status(it, today()) === 'late'], ['all', '전체', () => true]];
 document.addEventListener('toggle', e => { if (e.target.id === 'schedall') schedOpen = e.target.open; }, true);
-document.addEventListener('change', e => { if (e.target.name === 'schedf') { schedF = e.target.value; schedOpen = true; render(); } });
+document.addEventListener('change', e => { if (e.target.name === 'schedf') { schedF = e.target.value; schedOpen = true; schedMore = false; render(); } });
 document.addEventListener('change', e => { if (e.target.id === 'spotarea') { localStorage.setItem('baby-spot-area', e.target.value); localStorage.removeItem('baby-spot-gu'); render(); } if (e.target.name === 'spotkind') { localStorage.setItem('baby-spot-kind', e.target.value); render(); } if (e.target.id === 'spotgu') { localStorage.setItem('baby-spot-gu', e.target.value); render(); } });
 // 시·군·구 목록(지역 혜택 자료에서)
 async function fillSpotGu() { const sel = $('#spotgu'), r = Regions.find(spotMode()); if (!sel || !r) return; try { const names = [...new Set((await (await fetch('regions/' + r.file + '.json')).json()).map(x => x.g).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')), cur = spotGu(); if (sel.isConnected) sel.innerHTML = '<option value="">시·군·구 전체</option>' + names.map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join(''); } catch { } }
@@ -1357,6 +1357,7 @@ async function moreActs(act, b, id) {
   else if (act === 'cvcap') { shotMode = d.share ? 'share' : 'save'; const e = db.events.find(x => x.id === id), all = e.trip ? db.events.filter(x => x.trip === e.trip && x.course).sort((a, b) => a.date < b.date ? -1 : 1) : [e]; courseShot(all.length > 1 ? { title: e.title.replace(/ ?\d+일차$/, ''), sub: `${kd(all[0].date)} ~ ${kd(all[all.length - 1].date)}`, days: all.map((x, i) => ({ head: `${i + 1}일차 · ${kd(x.date)}${x.course.base ? ' · ' + x.course.base + ' 근처' : ''}`, steps: x.course.steps })), file: `${all[0].date}-여행코스.png` } : { title: e.title, sub: kd(e.date) + (e.course.base ? ' · ' + e.course.base + ' 근처' : ''), steps: e.course.steps, file: `${e.date}-데이트코스.png` }); }
   else if (act === 'plancopy') { const x = spotBy(d.n); try { const p = Couple.plan(x); await navigator.clipboard.writeText(Couple.planText(x, planRes && planRes.base && dlg.open ? Object.assign({}, p, { steps: withPlaces(p.steps.map(st => [st[0], st[1], st[1].startsWith(x.name) ? x.name : '']), planRes) }) : p)); toast('코스를 복사했어요'); } catch { toast('복사하지 못했어요'); } }
   else if (act === 'plancap') { shotMode = d.share ? 'share' : 'save'; planImage(d.n); }
+  else if (act === 'schedmore') { schedMore = !schedMore; schedOpen = true; render(); if (!schedMore) document.getElementById('schedall').scrollIntoView({ block: 'start' }); }
   else if (act === 'rgday') { const x = d.d; if (x === rg.b) rg.b = null; else if (x === rg.a) { rg.a = rg.b; rg.b = null; } else if (rg.a && !rg.b && x > rg.a) { if (S.diffDays(rg.a, x) > 4) { toast('여행은 4박까지 짤 수 있어요'); rg.a = x; } else rg.b = x; } else { rg.a = x; rg.b = null; } rgDraw(); }
   else if (act === 'rgok') { rg.sa = rg.a; rg.sb = rg.b; rgSet(); document.getElementById('rgcal').hidden = true; }
   else if (act === 'rgopen') { const c = document.getElementById('rgcal'); c.hidden = !c.hidden; if (!c.hidden) { rg.a = rg.sa; rg.b = rg.sb; rgDraw(); } }
