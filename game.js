@@ -3,7 +3,7 @@
 'use strict';
 let gm = null;
 const GAP = 190, G0 = 150; // 처음 자리: 식물 사이 거리, 첫 식물 자리
-const HERO = '<svg viewBox="0 0 60 86" aria-hidden="true"><g class="vf"><rect class="lg1" x="21" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect class="lg2" x="31" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect x="15" y="38" width="30" height="29" rx="11" fill="#6aa0d8"/><rect x="20" y="45" width="20" height="16" rx="4" fill="#4f86c0"/><path d="M22 45l-3-7M38 45l3-7" stroke="#4f86c0" stroke-width="3" stroke-linecap="round"/><rect class="arm" x="40" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><rect x="14" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><circle cx="30" cy="26" r="13.5" fill="#ffd9c2"/><circle cx="25" cy="25" r="1.8" fill="#4f3f3a"/><circle cx="35" cy="25" r="1.8" fill="#4f3f3a"/><path d="M27 31q3 2.5 6 0" stroke="#4f3f3a" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="21" cy="29.5" r="2.4" fill="#f4a7a0" opacity=".6"/><circle cx="39" cy="29.5" r="2.4" fill="#f4a7a0" opacity=".6"/><path d="M15 19Q30 3 45 19z" fill="#e8c46a"/><ellipse cx="30" cy="19" rx="21" ry="4.5" fill="#d9b04f"/><path d="M17 17.5h26" stroke="#c46f4a" stroke-width="2.4"/></g><g class="vb"><rect class="lg1" x="21" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect class="lg2" x="31" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect x="15" y="38" width="30" height="29" rx="11" fill="#4f86c0"/><path d="M20 39l10 9 10-9" stroke="#3f72aa" stroke-width="3" fill="none" stroke-linecap="round"/><rect class="arm" x="40" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><rect x="14" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><circle cx="30" cy="26" r="13.5" fill="#8a5a3c"/><path d="M19 32q11 6 22 0" stroke="#7a4d33" stroke-width="2" fill="none"/><path d="M15 19Q30 3 45 19z" fill="#e8c46a"/><ellipse cx="30" cy="19" rx="21" ry="4.5" fill="#d9b04f"/><path d="M17 17.5h26" stroke="#c46f4a" stroke-width="2.4"/></g><g class="vs"><rect class="lg1" x="25" y="62" width="8" height="19" rx="3.5" fill="#4a382b"/><rect class="lg2" x="27" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect x="18" y="38" width="24" height="29" rx="10" fill="#6aa0d8"/><rect x="28" y="45" width="12" height="16" rx="4" fill="#4f86c0"/><circle cx="30" cy="26" r="13.5" fill="#ffd9c2"/><path d="M18 22q2-8 9-9v14q-6 2-9-5z" fill="#8a5a3c"/><circle cx="37.5" cy="25" r="1.8" fill="#4f3f3a"/><path d="M43 26.5l2.4 1.6-2.4 1" fill="#ffd9c2"/><path d="M36 31q2.5 1.5 5-.5" stroke="#4f3f3a" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="38" cy="29.5" r="2.4" fill="#f4a7a0" opacity=".6"/><rect class="arm" x="27" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><path d="M15 19Q30 3 45 19z" fill="#e8c46a"/><ellipse cx="30" cy="19" rx="21" ry="4.5" fill="#d9b04f"/><path d="M17 17.5h26" stroke="#c46f4a" stroke-width="2.4"/></g></svg>'; // 앞·뒤·옆 모습: 걷는 방향에 따라 바뀐다
+const HERO = '<svg viewBox="0 0 60 86" aria-hidden="true"><g class="vf"><rect class="lg1" x="21" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect class="lg2" x="31" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect x="15" y="38" width="30" height="29" rx="11" fill="#6aa0d8"/><rect x="20" y="45" width="20" height="16" rx="4" fill="#4f86c0"/><path d="M22 45l-3-7M38 45l3-7" stroke="#4f86c0" stroke-width="3" stroke-linecap="round"/><rect class="arm" x="40" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><rect class="arm2" x="14" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><circle cx="30" cy="26" r="13.5" fill="#ffd9c2"/><circle cx="25" cy="25" r="1.8" fill="#4f3f3a"/><circle cx="35" cy="25" r="1.8" fill="#4f3f3a"/><path d="M27 31q3 2.5 6 0" stroke="#4f3f3a" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="21" cy="29.5" r="2.4" fill="#f4a7a0" opacity=".6"/><circle cx="39" cy="29.5" r="2.4" fill="#f4a7a0" opacity=".6"/><path d="M15 19Q30 3 45 19z" fill="#e8c46a"/><ellipse cx="30" cy="19" rx="21" ry="4.5" fill="#d9b04f"/><path d="M17 17.5h26" stroke="#c46f4a" stroke-width="2.4"/></g><g class="vb"><rect class="lg1" x="21" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect class="lg2" x="31" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect x="15" y="38" width="30" height="29" rx="11" fill="#4f86c0"/><path d="M20 39l10 9 10-9" stroke="#3f72aa" stroke-width="3" fill="none" stroke-linecap="round"/><rect class="arm" x="40" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><rect class="arm2" x="14" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><circle cx="30" cy="26" r="13.5" fill="#8a5a3c"/><path d="M19 32q11 6 22 0" stroke="#7a4d33" stroke-width="2" fill="none"/><path d="M15 19Q30 3 45 19z" fill="#e8c46a"/><ellipse cx="30" cy="19" rx="21" ry="4.5" fill="#d9b04f"/><path d="M17 17.5h26" stroke="#c46f4a" stroke-width="2.4"/></g><g class="vs"><rect class="lg1" x="25" y="62" width="8" height="19" rx="3.5" fill="#4a382b"/><rect class="lg2" x="27" y="62" width="8" height="19" rx="3.5" fill="#5b4636"/><rect x="18" y="38" width="24" height="29" rx="10" fill="#6aa0d8"/><rect x="28" y="45" width="12" height="16" rx="4" fill="#4f86c0"/><circle cx="30" cy="26" r="13.5" fill="#ffd9c2"/><path d="M18 22q2-8 9-9v14q-6 2-9-5z" fill="#8a5a3c"/><circle cx="37.5" cy="25" r="1.8" fill="#4f3f3a"/><path d="M43 26.5l2.4 1.6-2.4 1" fill="#ffd9c2"/><path d="M36 31q2.5 1.5 5-.5" stroke="#4f3f3a" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="38" cy="29.5" r="2.4" fill="#f4a7a0" opacity=".6"/><rect class="arm" x="27" y="44" width="6" height="15" rx="3" fill="#ffd9c2"/><path d="M15 19Q30 3 45 19z" fill="#e8c46a"/><ellipse cx="30" cy="19" rx="21" ry="4.5" fill="#d9b04f"/><path d="M17 17.5h26" stroke="#c46f4a" stroke-width="2.4"/></g></svg>'; // 앞·뒤·옆 모습: 걷는 방향에 따라 바뀐다
 // 장식: [이름, 너비, 높이, 그림(viewBox 0 0 w h, 바닥이 땅)]
 const DECO = {
   tulip: ['튤립', 46, 50, '<path d="M12 50V26M23 50V20M34 50V28" stroke="#4f8a3f" stroke-width="2.5"/><path d="M8 52c2-10 8-12 4-20M30 52c-2-10 8-12 6-18" stroke="#6aa646" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M6 20q6 10 12 0l-2-8-4 4-4-4z" fill="#ef6f86"/><path d="M17 14q6 10 12 0l-2-8-4 4-4-4z" fill="#ffd25e"/><path d="M28 22q6 10 12 0l-2-8-4 4-4-4z" fill="#b98ae6"/>'],
@@ -66,9 +66,11 @@ function gameAnimals(dt) {
     if (a.wait > 0) a.wait -= dt;
     else if (dist < 2 && a.go) { a.go = false; a.wait = 1 + Math.random() * 3; } // 다 왔으면 잠깐 쉰다
     else if (dist < 2) { a.go = true; const r = 150, ang = Math.random() * Math.PI * 2; a.tx = Math.cos(ang) * r * Math.random(); a.ty = Math.sin(ang) * r * .5 * Math.random(); a.tx = Math.max(30 - a.d.x, Math.min(gm.W - 30 - a.d.x, a.tx)); a.ty = Math.max(-20 - a.d.y, Math.min(maxY() - a.d.y, a.ty)); }
-    else { const sp = (a.d.t === 'hog' || a.d.t === 'duck' ? 22 : a.d.t === 'chick' ? 30 : 40) * dt; a.ox += dx / dist * Math.min(sp, dist); a.oy += dy / dist * Math.min(sp, dist); if (Math.abs(dx) > 1) a.f = Math.sign(dx); moving = true; }
-    a.el.style.transform = `translate(${a.ox.toFixed(1)}px,${a.oy.toFixed(1)}px)`; a.el.style.zIndex = zOf(a.d.y + a.oy);
-    a.el.classList.toggle('amove', moving); a.el.classList.toggle('aleft', a.f < 0);
+    else { const top = a.d.t === 'hog' || a.d.t === 'duck' ? 22 : a.d.t === 'chick' ? 30 : 40; a.v = (a.v || 0) + (Math.min(top, dist * 1.6) - (a.v || 0)) * (1 - Math.exp(-dt * 4)); const st = Math.min(a.v * dt, dist); a.ox += dx / dist * st; a.oy += dy / dist * st; if (Math.abs(dx) > 3) a.f = Math.sign(dx); a.ph = (a.ph || 0) + st / (a.d.t === 'chick' ? 5 : 8); moving = true; }
+    if (!moving) a.v = 0;
+    const hop = moving ? -Math.abs(Math.sin(a.ph)) * (a.d.t === 'bunny' ? 6 : 3) * Math.min(1, a.v / 20) : 0;
+    a.el.style.transform = `translate(${a.ox.toFixed(1)}px,${a.oy.toFixed(1)}px)`; a.el.style.zIndex = zOf(a.d.y + a.oy); a.el.style.setProperty('--hop', hop.toFixed(1) + 'px');
+    a.el.classList.toggle('aleft', a.f < 0);
   });
 }
 const GY = { plant: [-45], deco: [-60] };
@@ -78,7 +80,7 @@ const gk = id => gm.kids.find(k => k.id === id) || kidOf(id);
 const zOf = y => 10 + Math.round(y + 80);
 const FLAT = ['path', 'dirt', 'pond', 'grass']; // 바닥에 까는 것: 늘 맨 아래
 const gcell = k => { const p = posOf(k.id); return `<div class="gp ${plantState(k, gm.logs)}" data-gid="${k.id}" style="left:${p.x - 80}px;top:${GT + p.y - 168}px;z-index:${zOf(p.y)}"><span class="plot"><svg class="art" viewBox="0 0 100 100" aria-hidden="true">${plantArt(k)}<g class="dewd">${DEW}</g><ellipse cx="50" cy="93.5" rx="14" ry="3.2" fill="#85593a"/></svg><span class="can"></span><span class="drops"><i></i><i></i><i></i><i></i></span></span><b>${esc(k.name)}</b></div>`; };
-const dcell = d => { const [n, w, h, svg] = DECO[d.t]; return `<div class="gdeco" data-did="${d.id}" style="left:${d.x - w / 2}px;top:${GT + d.y - h}px;width:${w}px;z-index:${FLAT.includes(d.t) ? 1 : zOf(d.y)}" aria-label="${n}"><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${svg}</svg><button type="button" class="gdel" data-g="del" data-id="${d.id}" aria-label="${n} 빼기">×</button></div>`; };
+const dcell = d => { const [n, w, h, svg] = DECO[d.t]; return `<div class="gdeco${ANIMALS.includes(d.t) ? ' ani' : ''}" data-did="${d.id}" style="left:${d.x - w / 2}px;top:${GT + d.y - h}px;width:${w}px;z-index:${FLAT.includes(d.t) ? 1 : zOf(d.y)}" aria-label="${n}"><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${svg}</svg><button type="button" class="gdel" data-g="del" data-id="${d.id}" aria-label="${n} 빼기">×</button></div>`; };
 
 // src가 있으면 남의 화단 구경: 돌아다니기만 한다(돌보기·옮기기·꾸미기 없음)
 function gameOpen(src) {
@@ -105,11 +107,11 @@ function gameDraw() {
   const ps = gm.ids.map(gk).filter(Boolean);
   gm.el.className = 'game' + (gm.edit ? ' edit' : '');
   gm.el.innerHTML = `<div class="gsky"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
-    <div class="gworld" style="width:${gm.W}px;height:${gm.H}px"><div class="gfence"></div><div class="gground"></div>${ps.map(gcell).join('')}${gm.deco.map(dcell).join('')}<i class="bfly b1"></i><i class="bfly b2"></i><div class="ghero">${HERO}</div></div>
+    <div class="gworld" style="width:${gm.W}px;height:${gm.H}px"><div class="gfence"></div><div class="gground"></div>${ps.map(gcell).join('')}${gm.deco.map(dcell).join('')}<i class="bfly b1"></i><i class="bfly b2"></i><div class="ghero"><i class="gshad"></i>${HERO}</div></div>
     <div class="ghud"><button type="button" class="gbtn" data-g="exit" aria-label="화단에서 나가기">${icon('left')}</button><span><b>${gm.view ? esc(gm.view.name || '놀러 온 화단') : gm.edit ? '화단 꾸미기' : esc(gName())}</b><em id="gsub"></em></span>${gm.view ? '' : `<button type="button" class="btn ${gm.edit ? 'main' : ''} gedit" data-g="edit">${gm.edit ? '완료' : '꾸미기'}</button>`}</div>
     <div class="gjoy" hidden><i></i></div>
     <div class="gpanel ${gm.edit ? 'wide' : ''}" id="gpanel" aria-live="polite"></div>${gm.edit ? '<div class="gmini" aria-hidden="true"></div>' : ''}`;
-  gm.near = undefined; gm.anim = null; gameSub(); if (gm.edit) gamePalette(); gm.t = performance.now();
+  gm.near = undefined; gm.anim = null; gm.cam = false; gameSub(); if (gm.edit) gamePalette(); gm.t = performance.now();
 }
 const gamePalette = () => { $('#gpanel').hidden = false; $('#gpanel').innerHTML = `<div class="gsize"><span>맵 크기 <em id="gsz"></em></span><button type="button" data-g="size" data-d="-1">줄이기</button><button type="button" data-g="size" data-d="1">넓히기</button></div><div class="gtabs">${PCAT.map(([n], i) => `<button type="button" data-g="pcat" data-i="${i}" aria-pressed="${(gm.pc || 0) === i}">${n}</button>`).join('')}</div><div class="gpal">${PCAT[gm.pc || 0][1].map(t => [t, DECO[t]]).map(([t, [n, w, h, svg]]) => `<button type="button" data-g="add" data-t="${t}" aria-label="${n} 놓기"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${svg}</svg><span>${n}</span></button>`).join('')}</div>`; };
 function gameDown(e) {
@@ -209,11 +211,21 @@ function gameLoop(now) {
     }
     const m = Math.hypot(vx, vy); if (m > 1) { vx /= m; vy /= m; }
     if (gm.busy) vx = vy = 0;
-    if (vx || vy) { gm.x = Math.max(30, Math.min(gm.W - 30, gm.x + vx * 180 * dt)); gm.y = Math.max(-20, Math.min(my, gm.y + vy * 130 * dt)); if (Math.abs(vx) > .2) gm.dir = Math.sign(vx); gm.face = Math.abs(vy) > Math.abs(vx) * 1.2 ? (vy > 0 ? 'f' : 'b') : 's'; }
+    const ease = 1 - Math.exp(-dt * 9); gm.vx = (gm.vx || 0) + (vx * 180 - (gm.vx || 0)) * ease; gm.vy = (gm.vy || 0) + (vy * 130 - (gm.vy || 0)) * ease;
+    if (!vx && !vy && Math.hypot(gm.vx, gm.vy) < 4) gm.vx = gm.vy = 0;
+    const nx = Math.max(30, Math.min(gm.W - 30, gm.x + gm.vx * dt)), ny = Math.max(-20, Math.min(my, gm.y + gm.vy * dt));
+    const sp = Math.hypot(nx - gm.x, ny - gm.y) / Math.max(dt, .001), r = Math.min(1, sp / 170); gm.x = nx; gm.y = ny;
+    if (r > .12) { // 바라보는 쪽: 자주 바뀌어 떨리지 않게 조금 여유를 둔다
+      const ax = Math.abs(gm.vx), ay = Math.abs(gm.vy) * 1.38, side = gm.face === 's' ? ay < ax * 1.5 : ax > ay * 1.1;
+      const f = side ? 's' : gm.vy > 0 ? 'f' : 'b'; if (Math.abs(gm.vx) > 20) gm.dir = Math.sign(gm.vx);
+      if (f !== gm.face) { gm.face = f; h.classList.remove('turn'); void h.offsetWidth; h.classList.add('turn'); }
+    }
+    gameStep(h, sp * dt, r);
     h.style.left = (gm.x - 33) + 'px'; h.style.top = `${GT + gm.y - 94}px`; h.style.zIndex = zOf(gm.y);
-    h.classList.toggle('walk', Boolean(vx || vy)); h.classList.toggle('flip', gm.dir < 0 && gm.face === 's'); h.dataset.face = gm.face || 'f'; h.classList.toggle('carry', Boolean(gm.carry));
+    h.classList.toggle('flip', gm.dir < 0 && gm.face === 's'); h.dataset.face = gm.face || 'f'; h.classList.toggle('carry', Boolean(gm.carry));
     if (gm.carry) { gm.pos[gm.carry] = { x: Math.round(gm.x + gm.dir * 46), y: Math.round(gm.y + 2) }; placePlant(gm.carry, true); }
-    gm.cx = Math.max(0, Math.min(gm.W - innerWidth, gm.x - innerWidth / 2)); gm.cy = Math.max(0, Math.min(gm.H - innerHeight, GT + gm.y - innerHeight * .45));
+    const tcx = Math.max(0, Math.min(gm.W - innerWidth, gm.x - innerWidth / 2)), tcy = Math.max(0, Math.min(gm.H - innerHeight, GT + gm.y - innerHeight * .45)), ce = gm.cam ? 1 - Math.exp(-dt * 5) : 1; // 화면은 살짝 늦게 따라온다
+    gm.cx += (tcx - gm.cx) * ce; gm.cy += (tcy - gm.cy) * ce; gm.cam = true;
     let near = null, best = 1; gm.ids.forEach(id => { if (id === gm.carry) return; const p = gm.pos[id], d = Math.hypot((p.x - gm.x) / 85, (p.y - gm.y) / 60); if (d < best) { best = d; near = id; } });
     if (gm.carry) near = gm.carry;
     if (gm.view) near = null;
@@ -231,6 +243,18 @@ function gameMini() {
   m.innerHTML = `<i class="mv" style="left:${gm.cx * k}px;top:${gm.cy * k}px;width:${innerWidth * k}px;height:${innerHeight * k}px"></i>`
     + gm.deco.map(d => at(d.x, GT + d.y - 4, FLAT.includes(d.t) ? 'mf' : 'md')).join('') + gm.ids.map(id => at(gm.pos[id].x, GT + gm.pos[id].y, 'mp')).join('') + at(gm.x, GT + gm.y, 'mh');
   const z = $('#gsz'); if (z) z.textContent = `가로 ${(gm.W / innerWidth).toFixed(1)}배 · 세로 ${(gm.H / innerHeight).toFixed(1)}배`;
+}
+// 걸음: 걸은 거리만큼 다리·팔이 흔들리고 몸이 오르내린다. 빨리 걸을수록 크게. 서 있으면 숨쉬듯 살짝.
+function gameStep(h, dist, r) {
+  gm.ph = (gm.ph || 0) + dist / 21; const sn = Math.sin(gm.ph), side = gm.face === 's', set = (k, v) => h.style.setProperty(k, v);
+  const bob = r > .05 ? -Math.abs(Math.cos(gm.ph)) * 3.2 * r : Math.sin(performance.now() / 650) * .7;
+  set('--bob', bob.toFixed(2) + 'px'); set('--lean', (side ? 5 * r : 0).toFixed(2) + 'deg');
+  set('--l1', (side ? sn * 32 * r : 0).toFixed(1) + 'deg'); set('--l2', (side ? -sn * 32 * r : 0).toFixed(1) + 'deg');
+  set('--u1', (side ? 0 : -Math.max(0, sn) * 4.5 * r).toFixed(2) + 'px'); set('--u2', (side ? 0 : -Math.max(0, -sn) * 4.5 * r).toFixed(2) + 'px');
+  set('--a1', (-sn * (side ? 38 : 16) * r).toFixed(1) + 'deg'); set('--a2', (sn * 16 * r).toFixed(1) + 'deg');
+  const step = Math.floor(gm.ph / Math.PI); // 발이 땅에 닿을 때마다 흙먼지
+  if (r > .55 && step !== gm.step) { const w = gm.el.querySelector('.gworld'), d = document.createElement('i'); d.className = 'gdust'; d.style.left = (gm.x - 6 - gm.dir * 8) + 'px'; d.style.top = (GT + gm.y - 10) + 'px'; d.style.zIndex = zOf(gm.y) - 1; w.append(d); setTimeout(() => d.remove(), 650); }
+  gm.step = step;
 }
 // 식물 들기/내려놓기: 든 식물은 캐릭터를 따라다니고, 내려놓으면 그 자리를 저장한다
 async function gameCarry() {

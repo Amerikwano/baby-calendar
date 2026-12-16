@@ -478,3 +478,18 @@ body.gaming{overflow:hidden}
 .gdeco svg{transition:scale .15s}.gdeco.aleft svg{scale:-1 1}
 .gdeco.amove svg{animation:ahop .28s ease-in-out infinite alternate}@keyframes ahop{to{translate:0 -3px}}
 @media (prefers-reduced-motion:reduce){.gdeco.amove svg{animation:none}}
+
+/* 화단 게임: 자연스러운 걸음(값은 game.js가 걸음마다 넣는다) */
+.ghero.walk .lg1,.ghero.walk .lg2,.ghero.walk svg{animation:none}
+.ghero svg{translate:0 var(--bob,0px);rotate:var(--lean,0deg);transition:scale .14s ease-out}
+.ghero.turn svg{animation:gturn .16s ease-out}@keyframes gturn{from{scale:.82 1}}
+.ghero .lg1{rotate:var(--l1,0deg);translate:0 var(--u1,0px)}.ghero .lg2{rotate:var(--l2,0deg);translate:0 var(--u2,0px)}
+.ghero .arm{rotate:var(--a1,0deg)}.ghero .arm2{transform-box:fill-box;transform-origin:50% 0;rotate:var(--a2,0deg)}
+.ghero.carry .arm,.ghero.carry .arm2{rotate:0deg}.ghero.carry[data-face=f] .arm2,.ghero.carry[data-face=b] .arm2{transform:none}
+.ghero .gshad{position:absolute;left:50%;bottom:-4px;width:42px;height:11px;margin-left:-21px;border-radius:50%;background:radial-gradient(#0000002e,#0000 70%)}
+.gdeco.ani svg{translate:0 var(--hop,0px)}
+.gdeco.ani::after{content:'';position:absolute;left:15%;right:15%;bottom:-3px;height:8px;border-radius:50%;background:radial-gradient(#00000029,#0000 70%);z-index:-1}
+.gdeco.amove svg{animation:none}
+.gdust{position:absolute;width:12px;height:8px;border-radius:50%;background:#e9dcc0;opacity:.8;pointer-events:none;animation:gdust .6s ease-out forwards}
+@keyframes gdust{to{opacity:0;scale:2.2;translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){.gdust{display:none}.ghero.turn svg{animation:none}}
