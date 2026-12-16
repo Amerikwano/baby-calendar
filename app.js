@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.40.1';
+const APP_VERSION = '0.40.2';
 const S = Schedule, $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -870,9 +870,9 @@ function render() {
   const q = $('#main .pill'), qx = q ? q.scrollLeft : 0, mt = $('#main .mtabs'), mx = mt ? mt.scrollLeft : 0;
   const opened = [...document.querySelectorAll('#main details[open]')].map(x => x.dataset.key || 'all');
   if (tab === 'grow' && Couple.is(K())) tab = 'album';
-  if (Plant.is(K()) && ['diary', 'album', 'grow', 'money', 'evt', 'vax'].includes(tab)) tab = 'home'; // 식물 수첩에는 없는 화면 // 연애 수첩은 하루 한 장이 없다
+  if (Plant.is(K()) && ['diary', 'album', 'grow', 'money', 'evt', 'vax'].includes(tab) || tab === 'garden' && !Plant.is(K())) tab = 'home'; // 식물 수첩에는 없는 화면 // 연애 수첩은 하루 한 장이 없다
   $('#main').className = 'stack tab-' + tab;
-  $('#main').innerHTML = { home, cal: calendar, diary: records, album, more, tips, money, evt: coupleEvents, vax, visits: visitsView, visit: visitView, grow: () => `<div class="albtop">${albSeg()}</div>` + growth() }[tab]();
+  $('#main').innerHTML = { home, garden: () => garden() + `<div class="stack">${plantCard(K())}</div>`, cal: calendar, diary: records, album, more, tips, money, evt: coupleEvents, vax, visits: visitsView, visit: visitView, grow: () => `<div class="albtop">${albSeg()}</div>` + growth() }[tab]();
   document.querySelectorAll('#main details').forEach(x => { if (opened.includes(x.dataset.key || 'all')) x.open = true; });
   if ($('#main .pill')) $('#main .pill').scrollLeft = qx; if ($('#main .mtabs')) $('#main .mtabs').scrollLeft = mx;
   if (vw) viewRefresh();
