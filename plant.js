@@ -96,6 +96,8 @@
     t('가을', '들여놓을 준비', '밤 기온이 15℃ 아래로 내려가면 밖에 둔 화분을 안으로 들여요. 벌레가 없는지 먼저 확인하세요.', [9, 10]),
   ];
   const tips = d => { const m = Number(d.slice(5, 7)); return TIPS.filter(x => !x.months || x.months.includes(m)); };
-  const out = { is, LOGS, PLANTS, ORDER, match, every, water, winter, tips };
+  // 식물 이름(종류): 목록의 이름, 없으면 직접 쓴 이름이나 학명
+  const nameOf = k => PLANTS[k.plant] ? PLANTS[k.plant].name : k.pname || k.sci || '';
+  const out = { is, nameOf, LOGS, PLANTS, ORDER, match, every, water, winter, tips };
   if (typeof module !== 'undefined' && module.exports) module.exports = out; else root.Plant = out;
 })(typeof window !== 'undefined' ? window : globalThis);

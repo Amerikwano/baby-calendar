@@ -311,3 +311,35 @@ nav div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minma
 
 .rgcal{background:var(--soft);border-radius:16px;padding:10px;margin-top:6px}.rghead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.rghead .sq{width:34px;height:34px;font-size:20px}.rghead .sq:disabled{opacity:.3}.rggrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.rggrid i{font-style:normal;font-size:12px;color:var(--sub);padding:4px 0}.rggrid button{border:0;background:none;height:38px;border-radius:10px;font:inherit;font-size:14.5px;color:inherit;cursor:pointer}.rggrid button:disabled{opacity:.3;cursor:default}.rggrid button.in{background:rgba(184,115,36,.15);border-radius:0}.rggrid button.on{background:#b87324;color:#fff;font-weight:700}
 .rgbtn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--soft);border-radius:14px;padding:12px 14px;font:inherit;font-size:15.5px;color:inherit;cursor:pointer;text-align:left}.rgbtn .ic{width:20px;height:20px;color:#b87324}.rgtip{margin:0 0 6px;font-size:12px}.rgcal .row{justify-content:flex-end;margin-top:6px}
+
+/* 식물 화단: 흙에 심은 식물, 앞쪽 울타리. 물을 안 주면 시들고, 주면 싱싱해진다 */
+.garden{background:linear-gradient(180deg,#eaf4f8 0%,#f7f3e6 70%);border-radius:26px;padding:14px 10px 12px;display:grid;gap:6px;overflow:hidden}
+.garden h2{font-size:18px}
+.gbed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 0}
+.gp{position:relative;display:grid;justify-items:center;align-content:start;gap:1px;padding:0 2px 6px;border:0;background:none;color:inherit;font:inherit;min-width:0}
+.gp .plot{position:relative;display:block;width:100%;height:128px}
+.gp .plot::before{content:'';position:absolute;left:-1px;right:-1px;bottom:10px;height:30px;background:#7a5236 radial-gradient(#5b3a24 1.1px,transparent 1.6px) 0 0/7px 6px;border-radius:10px 10px 0 0/8px 8px 0 0}
+.gp .plot::after{content:'';position:absolute;left:0;right:0;bottom:0;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='30'%3E%3Crect y='11' width='18' height='4' fill='%23d6b07a'/%3E%3Crect y='22' width='18' height='4' fill='%23d6b07a'/%3E%3Cpath d='M5 30V8l4-5 4 5v22z' fill='%23f7e8cc' stroke='%23b88f5c'/%3E%3C/svg%3E") repeat-x left bottom/18px 28px;z-index:2}
+.gp .art{position:absolute;left:50%;bottom:24px;width:112px;height:112px;transform:translateX(-50%);overflow:visible;z-index:1;transition:filter 1.4s}
+.gp .lf{transition:transform 1.4s cubic-bezier(.3,1.5,.5,1)}
+.gp.s-fresh .art{filter:saturate(1.15)}
+.gp.s-dry .art{filter:saturate(.75) brightness(1.04)}.gp.s-dry .lf.l{transform:rotate(-12deg)}.gp.s-dry .lf.r{transform:rotate(12deg)}
+.gp.s-wilt .art{filter:sepia(.45) saturate(.75) hue-rotate(-14deg)}.gp.s-wilt .lf.l{transform:rotate(-24deg) scale(.95)}.gp.s-wilt .lf.r{transform:rotate(24deg) scale(.95)}
+.gp.s-dead .art{filter:sepia(.8) saturate(.55) hue-rotate(-24deg) brightness(.9)}.gp.s-dead .lf.l{transform:rotate(-42deg) scale(.88)}.gp.s-dead .lf.r{transform:rotate(42deg) scale(.88)}
+.gp .dewd{opacity:0;transition:opacity 1s .4s}.gp.today .dewd{opacity:1}
+.gp b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;padding:0 6px;border-radius:8px}
+.gp.on b{background:#ffe7a0}
+.gp em{font-size:12px;color:#7a685d;font-style:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp .chip{margin-top:3px;font-size:11px}
+.gp .addsign{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;border:2px dashed #b89a6a;display:grid;place-items:center;color:#8a6a4f;background:#fffaf0aa;z-index:1}
+.gp.gadd b{color:#7a685d}
+.gp .can{position:absolute;top:2px;right:2px;width:40px;opacity:0;transform-origin:30% 80%;pointer-events:none;z-index:3}
+.gp .drops{position:absolute;top:24px;left:calc(50% - 4px);width:28px;height:50px;pointer-events:none;z-index:3}
+.gp .drops i{position:absolute;top:0;width:5px;height:8px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5aa3e0;opacity:0}
+.gp .drops i:nth-child(1){left:0}.gp .drops i:nth-child(2){left:8px}.gp .drops i:nth-child(3){left:15px}.gp .drops i:nth-child(4){left:22px}
+.gp.wet .can{animation:gcan 2s ease-in-out}
+.gp.wet .drops i{animation:gdrop .5s linear 3}
+.gp.wet .drops i:nth-child(1){animation-delay:.5s}.gp.wet .drops i:nth-child(2){animation-delay:.62s}.gp.wet .drops i:nth-child(3){animation-delay:.56s}.gp.wet .drops i:nth-child(4){animation-delay:.7s}
+@keyframes gcan{0%{opacity:0;transform:translate(12px,-8px)}15%{opacity:1;transform:none}30%,78%{opacity:1;transform:rotate(-38deg)}100%{opacity:0;transform:translate(10px,-6px)}}
+@keyframes gdrop{0%{opacity:0;transform:translate(-2px,0)}20%{opacity:1}100%{opacity:0;transform:translate(-10px,46px)}}
+@media (prefers-reduced-motion:reduce){.gp.wet .can,.gp.wet .drops i{animation:none}.gp .lf,.gp .art{transition:none}}

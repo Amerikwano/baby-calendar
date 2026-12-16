@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.39.5';
+const APP_VERSION = '0.40.1';
 const S = Schedule, $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -1341,7 +1341,8 @@ async function moreActs(act, b, id) {
   else if (act === 'addkid') addKidDlg();
   else if (act === 'addpet') addPetDlg();
   else if (act === 'addplant') plantDlg();
-  else if (act === 'water') waterNow();
+  else if (act === 'water') waterNow(id ? [id] : null);
+  else if (act === 'waterall') waterNow(thirsty().map(k => k.id));
   else if (act === 'plantpick') plantPick(Number(d.i));
   else if (act === 'plantid') pickFiles({ accept: PHOTO_ONLY, capture: 'environment' }, ([f]) => plantIdentify(f));
   else if (act === 'addcouple') coupleDlg();
