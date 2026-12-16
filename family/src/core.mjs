@@ -222,8 +222,20 @@ export class HomeCore {
     if (body.rev !== meta.rev) return this.state(me, -1).then(([, s]) => [409, s]);
     const next = me.cats ? unscope(await this.data(), body.data, me.cats) : body.data;
     const text = JSON.stringify(next); if (text.length > MAX_STATE) return [413, { error: 'size' }];
-    await this.putBig('state', enc.encode(text)); meta.rev++; meta.name = homeName(next); await this.s.put('meta', meta);
+    const before = await this.getBig('state');
+    await this.putBig('state', enc.encode(text)); meta.rev++; meta.name = homeName(next);
+    if (before) meta.bytes = Math.max(0, (meta.bytes || 0) - await this.sweep(new TextDecoder().decode(before), text));
+    await this.s.put('meta', meta);
     return [200, { rev: meta.rev }];
+  }
+  // 기록에서 빠진 사진은 서버에서도 지운다. 저장 전에는 있었는데 저장 뒤 기록 어디에도 없는 사진 번호만 지운다(막 올린 사진은 건드리지 않는다).
+  async sweep(was, now) {
+    let freed = 0;
+    for (const id of new Set(was.match(/[0-9a-f]{24}/g) || [])) {
+      if (now.includes(id)) continue;
+      for (const k of ['f', 't']) { const key = `ph:${id}:${k}`, n = await this.dropBig(key); if (n) { freed += n; await this.s.delete(key + ':type'); } }
+    }
+    return freed;
   }
   async putPhoto(me, id, thumb, type, bytes) {
     if (!EDIT.includes(me.role)) return [403, { error: 'role' }];

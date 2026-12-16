@@ -161,3 +161,18 @@ test('가족 수첩 합치기: 각자 고친 것을 모두 남긴다', () => {
   assert.deepEqual(F.parseJoin('a'.repeat(24) + '.' + 'b'.repeat(24)), { home: 'a'.repeat(24), code: 'b'.repeat(24) }); assert.equal(F.parseJoin('x.y'), null);
   const th = F.thread([{ id: 'a', target: 'd:1', parent: '' }, { id: 'b', target: 'd:1', parent: 'a' }, { id: 'c', target: 'd:2', parent: '' }], 'd:1'); assert.equal(th.length, 1); assert.equal(th[0].replies.length, 1);
 });
+
+test('가족 수첩 서버: 기록에서 지운 사진은 서버에서도 지우고 공간을 돌려준다', async () => {
+  const { call, who, homes } = await server();
+  const P = 'b'.repeat(24), Q = 'c'.repeat(24), N = 'd'.repeat(24);
+  const d0 = Object.assign({}, DATA, { photos: [{ id: P }, { id: Q }] });
+  const made = (await call('/new', { method: 'POST', body: { nick: '엄마', data: d0, tok: await who('mom2', '김엄마') } })).body, H = `/h/${made.home}`, own = made.token;
+  for (const id of [P, Q, N]) assert.equal((await call(H + '/photo/' + id, { method: 'PUT', token: own, raw: new Uint8Array(1000), type: 'image/jpeg' })).status, 200);
+  assert.equal(homes.get(made.home).m.get('meta').bytes, 3000);
+  // P를 지우고 저장: P만 사라지고, 기록에 남은 Q와 막 올려 아직 기록에 없는 N은 그대로
+  assert.equal((await call(H + '/state', { method: 'PUT', token: own, body: { rev: 1, data: Object.assign({}, DATA, { photos: [{ id: Q }] }) } })).status, 200);
+  assert.equal((await call(H + '/photo/' + P, { token: own })).status, 404);
+  assert.equal((await call(H + '/photo/' + Q, { token: own })).status, 200);
+  assert.equal((await call(H + '/photo/' + N, { token: own })).status, 200);
+  assert.equal(homes.get(made.home).m.get('meta').bytes, 2000);
+});
