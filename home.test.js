@@ -6,7 +6,7 @@ function store() {
     m, async get(k) { if (Array.isArray(k)) return new Map(k.filter(x => m.has(x)).map(x => [x, clone(m.get(x))])); return m.has(k) ? clone(m.get(k)) : undefined; },
     async put(k, v) { if (typeof k === 'object') Object.entries(k).forEach(([a, b]) => m.set(a, clone(b))); else m.set(k, clone(v)); },
     async delete(k) { (Array.isArray(k) ? k : [k]).forEach(x => m.delete(x)); },
-    async list({ prefix }) { return new Map([...m].filter(([k]) => k.startsWith(prefix)).sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => [k, clone(v)])); },
+    async list({ prefix, limit, startAfter }) { let l = [...m].filter(([k]) => k.startsWith(prefix) && (startAfter == null || k > startAfter)).sort(([a], [b]) => a < b ? -1 : 1); if (limit) l = l.slice(0, limit); return new Map(l.map(([k, v]) => [k, clone(v)])); },
   };
 }
 const ORIGIN = 'https://app.test';
@@ -175,4 +175,18 @@ test('가족 수첩 서버: 기록에서 지운 사진은 서버에서도 지우
   assert.equal((await call(H + '/photo/' + Q, { token: own })).status, 200);
   assert.equal((await call(H + '/photo/' + N, { token: own })).status, 200);
   assert.equal(homes.get(made.home).m.get('meta').bytes, 2000);
+});
+
+test('가족 수첩 서버: 예전에 지워 서버에 남은 사진을 한 번 모두 지운다', async () => {
+  const { call, who, homes } = await server();
+  const P = 'e'.repeat(24), olds = Array.from({ length: 40 }, (_, i) => (i + 10).toString(16).padStart(24, '0'));
+  const made = (await call('/new', { method: 'POST', body: { nick: '엄마', data: Object.assign({}, DATA, { photos: [{ id: P }] }), tok: await who('mom3', '김엄마') } })).body, H = `/h/${made.home}`, own = made.token;
+  const m = homes.get(made.home).m;
+  for (const id of [P, ...olds]) for (const t of ['', '?t=1']) await call(H + '/photo/' + id + t, { method: 'PUT', token: own, raw: new Uint8Array(500), type: 'image/jpeg' });
+  const meta = m.get('meta'); delete meta.swept; m.set('meta', meta); // 이 기능 전에 만든 집
+  assert.equal((await call(H + '/state', { token: own })).status, 200);
+  assert.equal((await call(H + '/photo/' + P, { token: own })).status, 200);
+  assert.equal((await call(H + '/photo/' + olds[39], { token: own })).status, 404);
+  assert.equal([...m.keys()].filter(k => k.startsWith('ph:')).every(k => k.includes(P)), true);
+  assert.equal(m.get('meta').bytes, 1000); assert.equal(m.get('meta').swept, 1);
 });

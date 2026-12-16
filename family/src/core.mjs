@@ -209,7 +209,9 @@ export class HomeCore {
     const meta = await this.meta(); return [200, { ok: true, _link: { k: w.k, role: x.role, name: meta.name } }];
   }
   async state(me, have) {
-    const meta = await this.meta(), edit = EDIT.includes(me.role), all = await this.data(), base = { rev: meta.rev, name: me.cats ? nameFor(all, me.cats) : meta.name, me: { id: me.id, nick: me.nick, role: me.role, cats: me.cats || null, linked: Boolean(me.k) }, members: await this.members(edit) };
+    const meta = await this.meta(), edit = EDIT.includes(me.role);
+    if (edit && !meta.swept) await this.tidy(meta);
+    const all = await this.data(), base = { rev: meta.rev, name: me.cats ? nameFor(all, me.cats) : meta.name, me: { id: me.id, nick: me.nick, role: me.role, cats: me.cats || null, linked: Boolean(me.k) }, members: await this.members(edit) };
     if (edit) Object.assign(base, { pending: await this.pendings(), invites: await this.invites() });
     if (Number(have) === meta.rev) return [200, Object.assign(base, { same: true })];
     const data = scope(all, me.cats);
@@ -227,6 +229,22 @@ export class HomeCore {
     if (before) meta.bytes = Math.max(0, (meta.bytes || 0) - await this.sweep(new TextDecoder().decode(before), text));
     await this.s.put('meta', meta);
     return [200, { rev: meta.rev }];
+  }
+  // 한 번만: 예전에 기록에서 지웠는데 서버에 남은 사진을 모두 지우고, 남은 사진 크기로 쓴 공간을 다시 센다.
+  async tidy(meta) {
+    if (meta.swept) return; const st = await this.getBig('state'); if (!st) return;
+    const text = new TextDecoder().decode(st), ids = new Set(); let after = null;
+    for (;;) {
+      const m = await this.s.list(Object.assign({ prefix: 'ph:', limit: 64 }, after ? { startAfter: after } : {}));
+      for (const k of m.keys()) { after = k; ids.add(k.slice(3, 27)); }
+      if (m.size < 64) break;
+    }
+    let kept = 0;
+    for (const id of ids) for (const k of ['f', 't']) {
+      const key = `ph:${id}:${k}`;
+      if (text.includes(id)) { const x = await this.s.get(key); if (x && x.size) kept += x.size; } else if (await this.dropBig(key)) await this.s.delete(key + ':type');
+    }
+    meta.bytes = kept; meta.swept = 1; await this.s.put('meta', meta);
   }
   // 기록에서 빠진 사진은 서버에서도 지운다. 저장 전에는 있었는데 저장 뒤 기록 어디에도 없는 사진 번호만 지운다(막 올린 사진은 건드리지 않는다).
   async sweep(was, now) {
