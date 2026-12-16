@@ -265,7 +265,7 @@ function nickPick(cur, ph, P) {
 }
 const readNick = f => ((f.querySelector('[name=nickx]').value || '').trim() || (f.querySelector('[name=nick]:checked') || {}).value || '').slice(0, 12);
 let nickThen = null;
-function nickDlg(then, cat) { nickThen = then || null; const c = cat || (started ? catOf(K()) : 'baby'); openDlg(`<form data-form="nick" data-cat="${c}"><h2>${c === 'baby' ? '내 별명' : CAT[c] + ' 수첩에서 내 별명'}</h2><p class="sub">${c === 'baby' ? '가족에게' : '이 수첩을 함께 보는 사람에게'} 댓글과 함께 보이는 이름이에요.</p>${c === 'couple' ? nickPick(myNick(c), '예: 자기, 곰돌이', []) : nickPick(myNick(c))}<button class="btn main">저장</button></form>`); }
+function nickDlg(then, cat) { nickThen = then || null; const c = cat || (started ? catOf(K()) : 'baby'); openDlg(`<form data-form="nick" data-cat="${c}"><h2>${c === 'baby' ? '내 별명' : c === 'plant' ? '정원사 이름' : CAT[c] + ' 수첩에서 내 별명'}</h2><p class="sub">${c === 'plant' ? '화단 초대를 보낼 때 이 이름으로 보내요. 예: 초록손이 가꾸는 화단을 구경하러 오세요' : `${c === 'baby' ? '가족에게' : '이 수첩을 함께 보는 사람에게'} 댓글과 함께 보이는 이름이에요.`}</p>${c === 'plant' ? nickPick(myNick(c), '직접 쓰기 (예: 초록손, 몬몬맘)', ['초록손', '식집사', '정원사']) : c === 'couple' ? nickPick(myNick(c), '예: 자기, 곰돌이', []) : nickPick(myNick(c))}<button class="btn main">저장</button></form>`); }
 async function saveNick(f) {
   const n = readNick(f); if (!n) return toast('별명을 골라 주세요');
   const c = f.dataset.cat || 'baby', me = jget('baby-me') || {};
