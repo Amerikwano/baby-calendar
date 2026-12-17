@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>/* 육아 전용 앱: ?only=baby 로 열면 아기 수첩만 보인다. 설치 정보(이름·아이콘·시작 주소)는 처음부터 하나만 넣는다(나중에 바꾸면 사파리가 예전 것을 쓴다). */
+window.ONLY=(location.search.match(/[?&]only=(baby|plant)\b/)||[])[1]||sessionStorage.getItem('only-app')||(sessionStorage.getItem('baby-only')?'baby':'');if(ONLY)sessionStorage.setItem('only-app',ONLY);
+var OA={baby:'Leafy Baby',plant:'Leafy Garden'}[ONLY];var LOGO='<img class="logo" src="logo-leafy.png?v=1" alt="'+(OA||'Leafy')+'">'+(ONLY?'<small class="sublogo" aria-hidden="true">'+{baby:'BABY',plant:'GARDEN'}[ONLY]+'</small>':'');
+document.write(ONLY?'<title>'+OA+'</title><link rel="manifest" href="manifest-'+ONLY+'.webmanifest"><link rel="icon" href="icon-'+ONLY+'-192.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon-'+ONLY+'.png?v=4"><meta name="apple-mobile-web-app-title" content="'+OA+'">':'<title>Leafy</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=5"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=5"><meta name="apple-mobile-web-app-title" content="Leafy">');</script>
+<meta name="theme-color" content="#faf5ee">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2">
+<style>
+/* 첫 화면은 다른 파일을 기다리지 않고 바로 보인다 */
+html,body{background:#faf5ee}
+#splash{position:fixed;inset:0;z-index:50;background:#faf5ee;display:grid;place-content:center;justify-items:center;gap:10px;color:#4f3f3a;font-family:NanumSquareRound,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;transition:opacity .35s}
+#splash.off{opacity:0;pointer-events:none}
+/* 식물 수첩 로딩: 줄기가 올라오고 잎이 한 번 펼쳐진 뒤 그대로 있다(되풀이하지 않음) */
+#splash .gs,#splash .gl,#splash .gd{transform-box:fill-box}
+#splash .gs{transform-origin:50% 100%;animation:gs .7s ease-out both}
+#splash .gl1{transform-origin:100% 100%;animation:gl .6s ease-out .45s both}
+#splash .gl2{transform-origin:0 100%;animation:gl .6s ease-out .6s both}
+#splash .gd{opacity:0;animation:gd 1.6s ease-in 1.1s infinite}#splash .gd2{animation-delay:1.4s}#splash .gd3{animation-delay:1.7s}
+@keyframes gs{0%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+@keyframes gl{0%{transform:scale(0) rotate(-20deg)}65%{transform:scale(1.15) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes gd{0%,40%{opacity:0;transform:translateY(-6px)}55%{opacity:1}80%{opacity:0;transform:translateY(10px)}100%{opacity:0}}
+#splash .ring{width:148px;height:148px;border-radius:50%;background:#fff;border:7px solid #ffd976;display:grid;place-items:center;overflow:hidden;animation:bob 1.6s ease-in-out infinite}
+#splash .ring.pic{width:168px;height:168px;border:0;border-radius:30%;background:none;box-shadow:0 8px 22px rgba(120,90,40,.16)}#splash .ring svg{width:112px}#splash .ring img{width:100%;height:100%;object-fit:cover}
+#splash b{font-size:27px;font-weight:700;margin-top:12px}#splash b .logo{display:block;width:190px;margin-top:6px}.sublogo{display:block;text-align:center;font-size:15px;font-weight:800;letter-spacing:.38em;text-indent:.38em;color:#2f5a3e;margin-top:6px}#splash span{font-size:15px;color:#7a685d}
+/* 아기 수첩 로딩: 아기가 눈을 감고 활짝 웃는다 */
+#splash .be{animation:bf .25s ease-in .5s both}#splash .bh{animation:bn .25s ease-out .6s both}#splash .bm{animation:bf .2s .55s both}#splash .bo{transform-box:fill-box;transform-origin:50% 0;animation:bl .5s ease-out .6s both}
+@keyframes bf{to{opacity:0}}@keyframes bn{from{opacity:0}to{opacity:1}}@keyframes bl{0%{opacity:0;transform:scaleY(.2)}60%{opacity:1;transform:scaleY(1.15)}100%{opacity:1;transform:scaleY(1)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#splash .ring,#splash .gs,#splash .gl,#splash .gd,#splash .be,#splash .bh,#splash .bm,#splash .bo{animation:none}#splash{transition:none}}
+</style>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="splash" role="status"><div class="ring" id="splashFace"><svg xmlns="http://www.w3.org/2000/svg" viewBox="100 80 312 352" aria-hidden="true">  <rect x="150" y="104" width="236" height="304" rx="30" fill="#e8b84a"/>  <rect x="140" y="96" width="236" height="304" rx="30" fill="#ffd976"/>  <rect x="140" y="96" width="46" height="304" rx="22" fill="#f2c25a"/>  <g fill="#8a6a4f">    <rect x="122" y="140" width="44" height="16" rx="8"/><rect x="122" y="206" width="44" height="16" rx="8"/>    <rect x="122" y="272" width="44" height="16" rx="8"/><rect x="122" y="338" width="44" height="16" rx="8"/>  </g>  <rect x="214" y="146" width="128" height="72" rx="16" fill="#fff"/>  <path d="M236 172h84M236 194h56" stroke="#c9a77f" stroke-width="10" stroke-linecap="round"/>  <path d="M278 342c-26-18-42-33-42-50a21 21 0 0 1 42-6 21 21 0 0 1 42 6c0 17-16 32-42 50z" fill="#ef8f9c"/></svg></div><template id="leafyFace"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="gd gd1" cx="28" cy="20" r="2.6" fill="#8cc6ef"/><circle class="gd gd2" cx="72" cy="14" r="2.2" fill="#8cc6ef"/><circle class="gd gd3" cx="50" cy="8" r="2" fill="#ffd976"/><path class="gs" d="M50 68V38" stroke="#4a8a45" stroke-width="4" stroke-linecap="round" fill="none"/><path class="gl gl1" d="M49 50C36 50 25 42 23 27c15 0 26 8 26 23z" fill="#7cbf68"/><path class="gl gl2" d="M51 44c2-15 13-24 28-24-1 15-13 24-28 24z" fill="#4a8a45"/><path d="M8 70v20q21-6 42 2 21-8 42-2V70z" fill="#8a5a3a"/><path d="M12 66q20-6 38 3v21q-18-8-38-3z" fill="#fff7e6" stroke="#c9a77f" stroke-width="1.5"/><path d="M88 66q-20-6-38 3v21q18-8 38-3z" fill="#fff7e6" stroke="#c9a77f" stroke-width="1.5"/><path d="M20 72q10-2 22 2M20 78q10-2 22 2M58 74q10-4 22-2M58 80q10-4 22-2" stroke="#e2d2b8" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M46 88v9l4-3 4 3v-9" fill="#7cbf68"/></svg></template><template id="plantFace"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="gd gd1" cx="30" cy="20" r="2.6" fill="#8cc6ef"/><circle class="gd gd2" cx="72" cy="12" r="2.2" fill="#8cc6ef"/><circle class="gd gd3" cx="50" cy="8" r="2" fill="#ffd976"/><path class="gs" d="M50 60V36" stroke="#4a8a45" stroke-width="4" stroke-linecap="round" fill="none"/><path class="gl gl1" d="M49 48C36 48 25 40 23 25c15 0 26 8 26 23z" fill="#7cbf68"/><path class="gl gl2" d="M51 42c2-15 13-24 28-24-1 15-13 24-28 24z" fill="#4a8a45"/><path d="M30 64h40l-5 26H35z" fill="#d9825b"/><rect x="26" y="58" width="48" height="10" rx="4" fill="#c46f4a"/></svg></template><template id="babyFace"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12c-3-7 5-10 8-5" fill="none" stroke="#8a6a4f" stroke-width="3.5" stroke-linecap="round"/><circle cx="14" cy="54" r="8" fill="#ffd9c2"/><circle cx="86" cy="54" r="8" fill="#ffd9c2"/><circle cx="50" cy="52" r="37" fill="#ffe6d3"/><circle class="be" cx="37" cy="50" r="3.6" fill="#4f3f3a"/><circle class="be" cx="63" cy="50" r="3.6" fill="#4f3f3a"/><path class="bh" opacity="0" d="M32 51q5-6 10 0M58 51q5-6 10 0" fill="none" stroke="#4f3f3a" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="28" cy="61" rx="6.5" ry="4.5" fill="#ffb9a3"/><ellipse cx="72" cy="61" rx="6.5" ry="4.5" fill="#ffb9a3"/><path class="bm" d="M42 62q8 8 16 0" fill="none" stroke="#4f3f3a" stroke-width="3.2" stroke-linecap="round"/><path class="bo" opacity="0" d="M40 60q10 15 20 0z" fill="#c95b63" stroke="#4f3f3a" stroke-width="2.6" stroke-linejoin="round"/></svg></template><script>var SF=document.getElementById('splashFace');SF.className='ring pic';SF.innerHTML='<img src="icon-'+(ONLY?ONLY+'-':'')+'512.png?v=5" alt="">';</script><b>Leafy</b><span id="splashText">오늘도 한 뼘 자랐어요</span></div><script>document.querySelector('#splash b').innerHTML=LOGO;if(ONLY==='plant')document.getElementById('splashText').textContent='오늘도 쑥쑥 자라요';else if(!ONLY)document.getElementById('splashText').hidden=true;</script>
+<header id="top" hidden></header>
+<div class="wrap"><main id="main" class="stack"></main></div>
+<nav aria-label="메뉴" hidden></nav>
+<button id="totop" class="totop" type="button" aria-label="맨 위로" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<dialog id="viewer" aria-label="사진 보기"></dialog>
+<dialog id="dlg"></dialog>
+<dialog id="mapdlg"></dialog>
+<dialog id="busy" aria-labelledby="busyt"></dialog>
+<div id="toast" role="status" popover="manual" hidden></div>
+<script src="schedule.js"></script>
+<script src="pet.js"></script>
+<script src="plant.js"></script>
+<script src="couple.js"></script>
+<script src="me.js"></script>
+<script src="base-benefits.js"></script>
+<script src="base-tips.js"></script>
+<script src="local.js"></script>
+<script src="regions.js"></script>
+<script src="family.js"></script>
+<script src="hospitals.js"></script>
+<script src="drive.js"></script>
+<script src="login.js"></script>
+<script src="share.js"></script>
+<script src="icons.js"></script>
+<script src="care.js"></script>
+<script src="notice.js"></script>
+<script src="bell.js"></script>
+<script src="album.js"></script>
+<script src="media.js"></script>
+<script src="viewer.js"></script>
+<script src="sync.js"></script>
+<script src="home.js"></script>
+<script src="swipe.js"></script>
+<script src="onboard.js"></script>
+<script src="plantui.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
