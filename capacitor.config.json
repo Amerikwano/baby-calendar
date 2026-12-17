@@ -1,8 +1,0 @@
-{
-  "appId": "io.github.amerikwano.leafy",
-  "appName": "Leafy",
-  "webDir": "dist",
-  "android": {
-    "adjustMarginsForEdgeToEdge": "force"
-  }
-}
