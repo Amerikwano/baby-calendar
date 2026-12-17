@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>/* 육아 전용 앱: ?only=baby 로 열면 아기 수첩만 보인다. 설치 정보(이름·아이콘·시작 주소)는 처음부터 하나만 넣는다(나중에 바꾸면 사파리가 예전 것을 쓴다). */
 window.ONLY=(location.search.match(/[?&]only=(baby|plant)\b/)||[])[1]||sessionStorage.getItem('only-app')||(sessionStorage.getItem('baby-only')?'baby':'');if(ONLY)sessionStorage.setItem('only-app',ONLY);
-var OA={baby:'Leafy Baby',plant:'Leafy Garden'}[ONLY];var LOGO='<img class="logo" src="logo-leafy.png?v=1" alt="'+(OA||'Leafy')+'">'+(ONLY?'<small class="sublogo" aria-hidden="true">'+{baby:'BABY',plant:'GARDEN'}[ONLY]+'</small>':'');
+var APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());var OA={baby:'Leafy Baby',plant:'Leafy Garden'}[ONLY];var LOGO='<img class="logo" src="logo-leafy.png?v=1" alt="'+(OA||'Leafy')+'">'+(ONLY?'<small class="sublogo" aria-hidden="true">'+{baby:'BABY',plant:'GARDEN'}[ONLY]+'</small>':'');
 document.write(ONLY?'<title>'+OA+'</title><link rel="manifest" href="manifest-'+ONLY+'.webmanifest"><link rel="icon" href="icon-'+ONLY+'-192.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon-'+ONLY+'.png?v=4"><meta name="apple-mobile-web-app-title" content="'+OA+'">':'<title>Leafy</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=5"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=5"><meta name="apple-mobile-web-app-title" content="Leafy">');</script>
 <meta name="theme-color" content="#faf5ee">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2">
@@ -24,7 +24,7 @@ html,body{background:#faf5ee}
 @keyframes gl{0%{transform:scale(0) rotate(-20deg)}65%{transform:scale(1.15) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes gd{0%,40%{opacity:0;transform:translateY(-6px)}55%{opacity:1}80%{opacity:0;transform:translateY(10px)}100%{opacity:0}}
 #splash .ring{width:148px;height:148px;border-radius:50%;background:#fff;border:7px solid #ffd976;display:grid;place-items:center;overflow:hidden;animation:bob 1.6s ease-in-out infinite}
-#splash .ring.pic{width:168px;height:168px;border:0;border-radius:30%;background:none;box-shadow:0 8px 22px rgba(120,90,40,.16)}#splash .ring svg{width:112px}#splash .ring img{width:100%;height:100%;object-fit:cover}
+.ring.pic{width:168px;height:168px;border:0;border-radius:30%;background:none;box-shadow:0 8px 22px rgba(120,90,40,.16)}#splash .ring svg{width:112px}.ring img{width:100%;height:100%;object-fit:cover}
 #splash b{font-size:27px;font-weight:700;margin-top:12px}#splash b .logo{display:block;width:190px;margin-top:6px}.sublogo{display:block;text-align:center;font-size:15px;font-weight:800;letter-spacing:.38em;text-indent:.38em;color:#2f5a3e;margin-top:6px}#splash span{font-size:15px;color:#7a685d}
 /* 아기 수첩 로딩: 아기가 눈을 감고 활짝 웃는다 */
 #splash .be{animation:bf .25s ease-in .5s both}#splash .bh{animation:bn .25s ease-out .6s both}#splash .bm{animation:bf .2s .55s both}#splash .bo{transform-box:fill-box;transform-origin:50% 0;animation:bl .5s ease-out .6s both}
