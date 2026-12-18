@@ -50,7 +50,7 @@ html,body{background:#faf5ee}
 <script>if (!/^(ko|en)$/.test(APP_LANG)) document.write('<script src="i18n-' + APP_LANG + '.js"><\/script>');</script>
 <script>I18N.load(self.I18N_EN); I18N.load(self['I18N_' + APP_LANG.toUpperCase()]); I18N.start();</script>
 <script src="schedule.js"></script>
-<script>Schedule.region = IS_EN ? 'us' : 'kr';</script>
+<script>Schedule.region = REGION;</script>
 <script src="pet.js"></script>
 <script src="plant.js"></script>
 <script src="couple.js"></script>
