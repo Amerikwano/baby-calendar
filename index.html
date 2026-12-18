@@ -45,7 +45,11 @@ html,body{background:#faf5ee}
 <dialog id="mapdlg"></dialog>
 <dialog id="busy" aria-labelledby="busyt"></dialog>
 <div id="toast" role="status" popover="manual" hidden></div>
+<script src="i18n.js"></script>
+<script src="i18n-en.js"></script>
+<script>I18N.load(self.I18N_EN); I18N.start();</script>
 <script src="schedule.js"></script>
+<script>Schedule.region = IS_EN ? 'us' : 'kr';</script>
 <script src="pet.js"></script>
 <script src="plant.js"></script>
 <script src="couple.js"></script>
