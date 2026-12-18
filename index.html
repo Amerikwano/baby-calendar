@@ -47,7 +47,8 @@ html,body{background:#faf5ee}
 <div id="toast" role="status" popover="manual" hidden></div>
 <script src="i18n.js"></script>
 <script src="i18n-en.js"></script>
-<script>I18N.load(self.I18N_EN); I18N.start();</script>
+<script>if (!/^(ko|en)$/.test(APP_LANG)) document.write('<script src="i18n-' + APP_LANG + '.js"><\/script>');</script>
+<script>I18N.load(self.I18N_EN); I18N.load(self['I18N_' + APP_LANG.toUpperCase()]); I18N.start();</script>
 <script src="schedule.js"></script>
 <script>Schedule.region = IS_EN ? 'us' : 'kr';</script>
 <script src="pet.js"></script>
