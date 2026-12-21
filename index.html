@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<script>/* 화면 모드(더보기): 그리기 전에 정해 깜빡임이 없게 한다 */(function(){var t=localStorage.getItem('leafy-theme')||'';var d=t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.querySelector('meta[name=theme-color]')})();</script>
+<script>/* 화면 모드(더보기): 그리기 전에 정해 깜빡임이 없게 한다 */(function(){var t=localStorage.getItem('leafy-theme')||'';var d=t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);if(d)addEventListener('DOMContentLoaded',function(){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#171412'});})();</script>
 <script>/* 육아 전용 앱: ?only=baby 로 열면 아기 수첩만 보인다. 설치 정보(이름·아이콘·시작 주소)는 처음부터 하나만 넣는다(나중에 바꾸면 사파리가 예전 것을 쓴다). */
 window.ONLY=(location.search.match(/[?&]only=(baby|plant)\b/)||[])[1]||sessionStorage.getItem('only-app')||(sessionStorage.getItem('baby-only')?'baby':'');if(ONLY)sessionStorage.setItem('only-app',ONLY);
 var APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());var OA={baby:'Leafy Baby',plant:'Leafy Garden'}[ONLY];var LOGO='<img class="logo" src="logo-leafy.png?v=1" alt="'+(OA||'Leafy')+'">'+(ONLY?'<small class="sublogo" aria-hidden="true">'+{baby:'BABY',plant:'GARDEN'}[ONLY]+'</small>':'');
@@ -12,7 +12,7 @@ document.write(ONLY?'<title>'+OA+'</title><link rel="manifest" href="manifest-'+
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2">
 <style>
 /* 첫 화면은 다른 파일을 기다리지 않고 바로 보인다 */
-html,body{background:#faf5ee}
+html,body{background:#faf5ee}html.dark,html.dark body{background:#171412}
 #splash{position:fixed;inset:0;z-index:50;background:#faf5ee;display:grid;place-content:center;justify-items:center;gap:10px;color:#4f3f3a;font-family:NanumSquareRound,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;transition:opacity .35s}
 #splash.off{opacity:0;pointer-events:none}
 /* 식물 수첩 로딩: 줄기가 올라오고 잎이 한 번 펼쳐진 뒤 그대로 있다(되풀이하지 않음) */
