@@ -15,6 +15,7 @@ document.write(ONLY?'<title>'+OA+'</title><link rel="manifest" href="manifest-'+
 html,body{background:#faf5ee}html.dark,html.dark body{background:#171412}
 #splash{position:fixed;inset:0;z-index:50;background:#faf5ee;display:grid;place-content:center;justify-items:center;gap:10px;color:#4f3f3a;font-family:NanumSquareRound,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;transition:opacity .35s}
 #splash.off{opacity:0;pointer-events:none}
+html.dark #splash{background:#171412;color:#eee4da}html.dark #splash span{color:#b5a598}html.dark #splash .ring{background:#221d1a}html.dark .ring.pic{box-shadow:0 8px 22px rgba(0,0,0,.5)}html.dark #splash .logo{content:url(logo-leafy-dark.png?v=1)}html.dark .sublogo{color:#8fc79d}
 /* 식물 수첩 로딩: 줄기가 올라오고 잎이 한 번 펼쳐진 뒤 그대로 있다(되풀이하지 않음) */
 #splash .gs,#splash .gl,#splash .gd{transform-box:fill-box}
 #splash .gs{transform-origin:50% 100%;animation:gs .7s ease-out both}
