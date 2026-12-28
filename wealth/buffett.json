@@ -1,0 +1,328 @@
+{
+  "updated": "2026-12-23",
+  "principle": "앞으로 클 사업을 고르고, 주가가 아니라 회사가 변했을 때 팔아요",
+  "rules": [
+    {
+      "title": "사기 전",
+      "text": "산 이유를 한 줄로 적어요. 그 이유가 깨지면 팔아요"
+    },
+    {
+      "title": "전부 팔기",
+      "text": "경쟁력이 무너졌거나, 영업이익이 2년 연속 줄고 회복할 근거가 없을 때"
+    },
+    {
+      "title": "3분의 1 팔기",
+      "text": "이익은 그대로인데 PER이 평소의 2배가 됐거나, 한 종목이 자산의 25%를 넘을 때"
+    },
+    {
+      "title": "갈아타기",
+      "text": "세금과 수수료를 빼고도 새 종목이 확실히 나을 때만"
+    },
+    {
+      "title": "팔지 않기",
+      "text": "주가가 떨어졌거나 올랐다는 이유만으로는 팔지 않아요"
+    }
+  ],
+  "stocks": [
+    {
+      "id": "samsungbio",
+      "name": "삼성바이오로직스",
+      "tag": "추천",
+      "market": "국내",
+      "group": "grow",
+      "sector": "바이오",
+      "url": "https://m.stock.naver.com/domestic/stock/207940/total",
+      "good": "약을 대신 만들어 주는 사업이에요. 올해 영업이익률 예상이 44%로 매우 높아요",
+      "price": "올해 예상 이익의 36배로 비싼 편이에요",
+      "weak": "비싸게 사는 만큼 성장이 늦어지면 많이 떨어질 수 있어요",
+      "sell": "새 수주가 줄거나 영업이익이 2년 연속 줄 때"
+    },
+    {
+      "id": "celltrion",
+      "name": "셀트리온",
+      "tag": "추천",
+      "market": "국내",
+      "group": "grow",
+      "sector": "바이오",
+      "url": "https://m.stock.naver.com/domestic/stock/068270/total",
+      "good": "올해 영업이익이 63% 늘 것으로 예상돼요. 이익률도 28%에서 33%로 올라가요",
+      "price": "예상 이익의 37배. 1년 최고가에 가까워요",
+      "weak": "ROE가 8% 정도로 아직 낮아요",
+      "sell": "새 제품 판매가 꺾이거나 이익률이 다시 내려갈 때"
+    },
+    {
+      "id": "hdelectric",
+      "name": "HD현대일렉트릭",
+      "tag": "추천",
+      "market": "국내",
+      "group": "grow",
+      "sector": "전력",
+      "url": "https://m.stock.naver.com/domestic/stock/267260/total",
+      "good": "데이터센터가 늘면서 변압기가 부족해요. ROE 37%, 이익률 25%예요",
+      "price": "예상 이익의 23배. 1년 최저가보다 62% 올랐어요",
+      "weak": "AI 투자가 줄면 주문도 줄어요",
+      "sell": "새 주문이 2개 분기 연속 줄 때"
+    },
+    {
+      "id": "hyosung",
+      "name": "효성중공업",
+      "tag": "추천",
+      "market": "국내",
+      "group": "grow",
+      "sector": "전력",
+      "url": "https://m.stock.naver.com/domestic/stock/298040/total",
+      "good": "변압기 수요로 올해 영업이익이 42% 늘 것으로 예상돼요",
+      "price": "예상 이익의 27배. 1년 최저가보다 53% 올랐어요",
+      "weak": "HD현대일렉트릭과 같은 이유로 움직여 둘 다 사면 위험이 겹쳐요",
+      "sell": "새 주문이 줄거나 이익률이 내려갈 때"
+    },
+    {
+      "id": "cosmax",
+      "name": "코스맥스",
+      "tag": "추천",
+      "market": "국내",
+      "group": "grow",
+      "sector": "화장품",
+      "url": "https://m.stock.naver.com/domestic/stock/192820/total",
+      "good": "여러 브랜드의 화장품을 대신 만들어요. 올해 영업이익이 46% 늘 것으로 예상돼요",
+      "price": "예상 이익의 22배. 1년 최저가의 2.5배까지 올랐어요",
+      "weak": "이미 1년 최고가 근처라 기대가 많이 들어가 있어요",
+      "sell": "화장품 수출이 꺾이고 매출 성장이 멈출 때"
+    },
+    {
+      "id": "samsung",
+      "name": "삼성전자",
+      "tag": "추천",
+      "market": "국내",
+      "group": "cheap",
+      "sector": "반도체",
+      "url": "https://m.stock.naver.com/domestic/stock/005930/total",
+      "good": "AI용 메모리가 부족해 이익이 크게 늘었어요. 증권사들은 내년에도 늘 것으로 봐요",
+      "price": "올해 예상 이익의 4배. 1년 최고가보다 53% 낮아요",
+      "weak": "메모리는 호황 끝에 가장 싸 보여요. 내년 이익 전망도 증권사마다 140조원 넘게 달라요",
+      "sell": "D램 계약 가격이 내려가기 시작할 때"
+    },
+    {
+      "id": "hdksoe",
+      "name": "HD한국조선해양",
+      "tag": "추천",
+      "market": "국내",
+      "group": "cheap",
+      "sector": "조선",
+      "url": "https://m.stock.naver.com/domestic/stock/009540/total",
+      "good": "이미 받아 둔 비싼 배 주문이 이익으로 바뀌고 있어요. 올해 영업이익이 55% 늘 것으로 예상돼요",
+      "price": "예상 이익의 5배, 배당 5.9%. 1년 최고가보다 45% 낮아요",
+      "weak": "조선은 경기를 크게 타요",
+      "sell": "새 배 가격과 주문이 함께 꺾일 때"
+    },
+    {
+      "id": "samyang",
+      "name": "삼양식품",
+      "tag": "추천",
+      "market": "국내",
+      "group": "cheap",
+      "sector": "식품",
+      "url": "https://m.stock.naver.com/domestic/stock/003230/total",
+      "good": "불닭 수출로 올해 영업이익이 40% 늘 것으로 예상돼요. ROE 34%예요",
+      "price": "예상 이익의 16배. 1년 최고가보다 29% 낮아요",
+      "weak": "불닭 하나에 많이 기대고 있어요",
+      "sell": "불닭 수출이 2개 분기 연속 줄 때"
+    },
+    {
+      "id": "silicontwo",
+      "name": "실리콘투",
+      "tag": "추천",
+      "market": "국내",
+      "group": "cheap",
+      "sector": "화장품",
+      "url": "https://m.stock.naver.com/domestic/stock/257720/total",
+      "good": "한국 화장품을 해외에 유통해요. 올해 영업이익이 36% 늘 것으로 예상돼요",
+      "price": "예상 이익의 10배. 1년 최고가보다 49% 낮아요",
+      "weak": "작은 회사라 주가가 크게 흔들려요. ROE도 47%에서 34%로 내려오고 있어요",
+      "sell": "해외 매출이 줄거나 큰 브랜드가 거래를 끊을 때"
+    },
+    {
+      "id": "kb",
+      "name": "KB금융",
+      "tag": "추천",
+      "market": "국내",
+      "group": "cheap",
+      "sector": "은행",
+      "url": "https://m.stock.naver.com/domestic/stock/105560/total",
+      "good": "ROE가 해마다 올라 올해 11%로 예상돼요",
+      "price": "예상 이익의 8배, 회사 자산가치의 0.8배, 배당 3.6%",
+      "weak": "경기와 정부 규제에 영향을 받아요",
+      "sell": "부실 대출이 늘고 ROE가 다시 꺾일 때"
+    },
+    {
+      "id": "lilly",
+      "name": "일라이 릴리",
+      "tag": "추천",
+      "market": "미국",
+      "group": "grow",
+      "sector": "바이오",
+      "url": "https://m.stock.naver.com/worldstock/stock/LLY/total",
+      "good": "비만약 1위권이고 먹는 약도 나왔어요. 내년 이익이 40% 넘게 늘 것으로 예상돼요",
+      "price": "내년 예상 이익의 약 26배. 1년 최고가에 가까워요",
+      "weak": "매출이 비만약에 몰려 있어요",
+      "sell": "비만약 점유율이나 가격이 크게 떨어질 때"
+    },
+    {
+      "id": "visa",
+      "name": "비자",
+      "tag": "추천",
+      "market": "미국",
+      "group": "grow",
+      "sector": "결제",
+      "url": "https://m.stock.naver.com/worldstock/stock/V/total",
+      "good": "현금이 카드로 바뀔수록 버는 회사예요. 내년 이익이 14% 정도 늘 것으로 예상돼요",
+      "price": "내년 예상 이익의 약 29배로 평소보다 조금 비싸요",
+      "weak": "미국에서 카드 수수료를 낮추려는 규제 움직임이 있어요",
+      "sell": "수수료 규제가 실제로 시행돼 이익이 줄 때"
+    },
+    {
+      "id": "tsmc",
+      "name": "TSMC",
+      "tag": "추천",
+      "market": "미국",
+      "group": "grow",
+      "sector": "반도체",
+      "url": "https://m.stock.naver.com/worldstock/stock/TSM/total",
+      "good": "AI 반도체 대부분을 대신 만들어요. 내년 이익이 35% 늘 것으로 예상돼요",
+      "price": "내년 예상 이익의 약 15배",
+      "weak": "대만과 중국의 갈등이 가장 큰 위험이에요",
+      "sell": "큰 고객이 다른 공장으로 옮기거나 이익률이 꺾일 때"
+    },
+    {
+      "id": "asml",
+      "name": "ASML",
+      "tag": "추천",
+      "market": "미국",
+      "group": "grow",
+      "sector": "반도체",
+      "url": "https://m.stock.naver.com/worldstock/stock/ASML.O/total",
+      "good": "최첨단 반도체를 만드는 장비를 사실상 혼자 만들어요. 내년 이익이 38% 늘 것으로 예상돼요",
+      "price": "내년 예상 이익의 약 24배. 올해 20% 정도 올랐어요",
+      "weak": "중국 수출 규제에 영향을 받아요",
+      "sell": "경쟁 장비가 나오거나 주문이 2개 분기 연속 줄 때"
+    },
+    {
+      "id": "gev",
+      "name": "GE 버노바",
+      "tag": "추천",
+      "market": "미국",
+      "group": "grow",
+      "sector": "전력",
+      "url": "https://m.stock.naver.com/worldstock/stock/GEV/total",
+      "good": "가스 발전기와 전력망 장비를 만들어요. 쌓인 주문이 약 1,970억 달러예요",
+      "price": "12월 초 기준 예상 이익의 약 30배",
+      "weak": "AI 투자가 줄면 주문이 미뤄질 수 있어요",
+      "sell": "쌓인 주문이 줄기 시작할 때"
+    },
+    {
+      "id": "nvidia",
+      "name": "엔비디아",
+      "tag": "추천",
+      "market": "미국",
+      "group": "cheap",
+      "sector": "반도체",
+      "url": "https://m.stock.naver.com/worldstock/stock/NVDA.O/total",
+      "good": "AI 반도체 1위예요. 다음 회계연도 이익이 70% 정도 늘 것으로 예상돼요",
+      "price": "예상 이익의 약 12~13배로 성장 속도에 비해 낮아요",
+      "weak": "큰 고객 몇 곳의 AI 투자에 기대고 있어요",
+      "sell": "빅테크가 AI 투자를 줄인다고 발표할 때"
+    },
+    {
+      "id": "alphabet",
+      "name": "알파벳",
+      "tag": "추천",
+      "market": "미국",
+      "group": "cheap",
+      "sector": "AI·클라우드",
+      "url": "https://m.stock.naver.com/worldstock/stock/GOOGL.O/total",
+      "good": "검색, 유튜브, 클라우드를 함께 가지고 있어요. 버크셔도 9월 말 기준 보유했어요",
+      "price": "예상 이익의 약 20배. 모닝스타의 저평가 목록에 있어요",
+      "weak": "AI 투자비가 커서 남는 현금이 줄 수 있어요",
+      "sell": "검색 광고 매출이 줄기 시작할 때"
+    },
+    {
+      "id": "microsoft",
+      "name": "마이크로소프트",
+      "tag": "추천",
+      "market": "미국",
+      "group": "cheap",
+      "sector": "AI·클라우드",
+      "url": "https://m.stock.naver.com/worldstock/stock/MSFT.O/total",
+      "good": "회사들이 한번 쓰면 바꾸기 어려운 프로그램과 클라우드를 팔아요",
+      "price": "예상 이익의 약 21~24배, 이익 성장 예상은 16%",
+      "weak": "아주 싼 가격은 아니에요. AI 투자비도 커요",
+      "sell": "클라우드 성장이 뚜렷하게 느려질 때"
+    },
+    {
+      "id": "netflix",
+      "name": "넷플릭스",
+      "tag": "추천",
+      "market": "미국",
+      "group": "cheap",
+      "sector": "콘텐츠",
+      "url": "https://m.stock.naver.com/worldstock/stock/NFLX.O/total",
+      "good": "전 세계 1위 영상 서비스예요. 내년 매출이 11% 정도 늘 것으로 예상돼요",
+      "price": "예상 이익의 약 17배로 5년 평균 32배의 절반이에요",
+      "weak": "성장이 분기마다 느려지고 있어요",
+      "sell": "매출 성장이 10% 아래로 내려갈 때"
+    },
+    {
+      "id": "servicenow",
+      "name": "서비스나우",
+      "tag": "추천",
+      "market": "미국",
+      "group": "cheap",
+      "sector": "소프트웨어",
+      "url": "https://m.stock.naver.com/worldstock/stock/NOW/total",
+      "good": "회사 업무를 자동으로 처리해 줘요. 내년 매출이 19% 정도 늘 것으로 예상돼요",
+      "price": "예상 이익의 약 18~19배로 5년 평균 51배보다 훨씬 낮아요",
+      "weak": "AI가 이런 프로그램을 대신할 거라는 걱정이 있어요",
+      "sell": "고객이 계약을 갱신하지 않기 시작할 때"
+    }
+  ],
+  "note": "AI가 추정한 내용이고 수익을 보장하지 않아요. 국내 수치는 네이버 증권, 미국 수치는 12월 언론에 나온 예상치라 출처마다 조금씩 달라요. 25%, 2년 같은 기준은 버핏이 정한 숫자가 아니에요. 사기 전에 최근 실적을 확인하세요.",
+  "sectors": [
+    {
+      "name": "반도체",
+      "why": "AI 투자가 내년에도 늘고 메모리가 부족해요"
+    },
+    {
+      "name": "전력",
+      "why": "데이터센터가 늘어 변압기와 전력망이 모자라요"
+    },
+    {
+      "name": "바이오",
+      "why": "비만약과 위탁생산이 커지고 있어요"
+    },
+    {
+      "name": "화장품",
+      "why": "한국 화장품 수출이 늘고 있어요"
+    },
+    {
+      "name": "조선",
+      "why": "비싸게 받은 주문이 이익으로 바뀌는 때예요"
+    }
+  ],
+  "groups": [
+    {
+      "id": "grow",
+      "title": "올랐지만 더 클 곳",
+      "desc": "싸지 않지만 사업이 더 커질 회사"
+    },
+    {
+      "id": "cheap",
+      "title": "기대보다 덜 오른 곳",
+      "desc": "이익에 비해 주가가 낮은 회사"
+    }
+  ],
+  "risk": "반도체, 전력, AI·클라우드 종목은 AI 투자가 줄면 함께 떨어질 수 있어요. 한 분야에 몰아 사지 마세요.",
+  "source": {
+    "name": "삼정KPMG 2027 산업 전망 기사",
+    "url": "https://biz.heraldcorp.com/article/10956150"
+  }
+}

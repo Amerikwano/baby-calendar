@@ -1,0 +1,195 @@
+{
+  "updated": "2026-12-28",
+  "note": "AI가 뉴스와 증권사 전망을 읽고 추측한 내용이에요. 수익을 보장하지 않고 틀릴 수 있어요. 투자 결정과 책임은 본인에게 있어요.",
+  "macro": [
+    "오늘은 대주주 세금을 피하려는 매물이, 내일은 배당락이 있어 국내 증시가 흔들릴 수 있어요",
+    "이란은 호르무즈 근처에서 유조선이 기뢰에 맞았다고 하고 미국은 거짓이라고 맞서요. 유가가 출렁일 수 있어요",
+    "30일(미국 시간) 연준 12월 회의록이 나와요. 금리가 더 오를지 가늠할 단서예요"
+  ],
+  "themes": [
+    {
+      "id": "security",
+      "icon": "🛡️",
+      "name": "사이버 보안",
+      "view": "높음",
+      "why": "관세청과 네이버클라우드 공공용 서비스가 잇따라 해킹당했어요. 보안 예산이 늘고, 기업들이 보안업체 수를 줄이는 추세라 큰 회사가 유리하다고 봤어요.",
+      "picks": [
+        {
+          "name": "팔로알토 네트웍스",
+          "market": "미국",
+          "url": "https://m.stock.naver.com/worldstock/stock/PANW.O/total",
+          "reason": "여러 보안 기능을 한곳에 모은 대형 회사. 암호 교체 수요도 기대돼요"
+        },
+        {
+          "name": "크라우드스트라이크",
+          "market": "미국",
+          "url": "https://m.stock.naver.com/worldstock/stock/CRWD.O/total",
+          "reason": "Zscaler 인수를 발표해 네트워크 보안까지 넓히는 중이에요"
+        },
+        {
+          "name": "루브릭",
+          "market": "미국",
+          "url": "https://m.stock.naver.com/worldstock/stock/RBRK.K/total",
+          "reason": "해킹당한 뒤 복구에 특화. 최근 분기 매출 +32%"
+        },
+        {
+          "name": "안랩",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/053800/total",
+          "reason": "국내 대표 보안회사. 뉴스에 따라 등락이 커요"
+        }
+      ],
+      "risk": "올해 이미 많이 올랐어요. 금리 우려가 나온 날 하루 7~9% 빠진 종목도 있어요.",
+      "source": {
+        "name": "아이티데일리",
+        "url": "https://www.itdaily.kr/news/articleView.html?idxno=243956"
+      }
+    },
+    {
+      "id": "chip",
+      "icon": "💾",
+      "name": "반도체",
+      "view": "높음",
+      "why": "국내 증권사 10곳 중 8곳이 내년 3대 주도 업종으로 꼽았어요. AI 서버에 들어가는 메모리 수요가 핵심이에요.",
+      "picks": [
+        {
+          "name": "삼성전자",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/005930/total",
+          "reason": "증권사 설문에서 가장 많은 표를 받았어요. 29일 배당락에는 주가가 내려 보일 수 있어요"
+        },
+        {
+          "name": "SK하이닉스",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/000660/total",
+          "reason": "AI용 고성능 메모리의 대표 회사예요"
+        }
+      ],
+      "risk": "미국 의회가 중국 수출을 더 막는 법안을 통과시켜 결과를 지켜봐야 해요. AI 투자가 줄거나 메모리 값이 내려도 크게 빠질 수 있어요.",
+      "source": {
+        "name": "이투데이",
+        "url": "https://www.etoday.co.kr/news/view/2654796"
+      }
+    },
+    {
+      "id": "health",
+      "icon": "💊",
+      "name": "헬스케어",
+      "view": "높음",
+      "why": "최근 증권가 조사에서 헬스케어 선호가 가장 크게 올랐어요. 증권사 3곳은 바이오를 내년 두 번째 주도 업종으로 꼽았어요.",
+      "picks": [
+        {
+          "name": "일라이 릴리",
+          "market": "미국",
+          "url": "https://m.stock.naver.com/worldstock/stock/LLY/total",
+          "reason": "비만·당뇨 치료제의 대표 회사예요"
+        },
+        {
+          "name": "셀트리온",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/068270/total",
+          "reason": "올해 영업이익이 60% 넘게 늘 것으로 예상돼요"
+        },
+        {
+          "name": "SK바이오팜",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/326030/total",
+          "reason": "뇌전증 약을 미국에 직접 팔아요. 올해 영업이익이 크게 늘 것으로 예상돼요"
+        }
+      ],
+      "risk": "기대가 실적보다 앞선 바이오 회사도 많아요. 약값 규제 영향도 받아요.",
+      "source": {
+        "name": "한국경제",
+        "url": "https://www.hankyung.com/article/2026120624061"
+      }
+    },
+    {
+      "id": "power",
+      "icon": "⚡",
+      "name": "전력기기",
+      "view": "보통",
+      "why": "AI 데이터센터가 늘면 변압기 같은 전력 설비가 더 필요해요. 다만 최근 조사에서 증권가의 선호가 낮아져 기대를 한 단계 내렸어요.",
+      "picks": [
+        {
+          "name": "HD현대일렉트릭",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/267260/total",
+          "reason": "변압기 대표 회사. NH투자증권이 이번 주 관심 종목으로 꼽았어요"
+        },
+        {
+          "name": "LS ELECTRIC",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/010120/total",
+          "reason": "배전반 등 전력 설비 대표 회사예요"
+        },
+        {
+          "name": "효성중공업",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/298040/total",
+          "reason": "초고압 변압기를 만들어요"
+        }
+      ],
+      "risk": "AI 투자 속도가 늦어지면 주문도 줄 수 있어요.",
+      "source": {
+        "name": "이투데이",
+        "url": "https://www.etoday.co.kr/news/view/2665252"
+      }
+    },
+    {
+      "id": "defense",
+      "icon": "🚀",
+      "name": "방산",
+      "view": "보통",
+      "why": "중동 불안으로 각국의 무기 수요가 이어질 것으로 봤어요. 다만 올해 수출 계약이 작년의 절반 수준이라 기대는 보통으로 봤어요.",
+      "picks": [
+        {
+          "name": "한화에어로스페이스",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/012450/total",
+          "reason": "대신증권이 방산 추천 종목으로 꼽았어요"
+        }
+      ],
+      "risk": "큰 수출 계약이 더 늦어지거나 휴전 소식이 나오면 빠질 수 있어요.",
+      "source": {
+        "name": "부산일보",
+        "url": "https://www.busan.com/view/busan/view.php?code=2026120617124761737"
+      }
+    },
+    {
+      "id": "ship",
+      "icon": "🚢",
+      "name": "조선",
+      "view": "보통",
+      "why": "조선 3사가 12월에도 주문을 이어 받았어요. 산업연구원은 내년 조선 수출이 올해보다 늘 것으로 봤어요.",
+      "picks": [
+        {
+          "name": "HD한국조선해양",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/009540/total",
+          "reason": "국내 최대 조선 그룹의 중심 회사예요"
+        },
+        {
+          "name": "한화오션",
+          "market": "한국",
+          "url": "https://m.stock.naver.com/domestic/stock/042660/total",
+          "reason": "상선과 군함을 함께 만들어요. 12월에 배 10척을 계약했어요"
+        }
+      ],
+      "risk": "중국 점유율이 78%까지 커졌어요. 내년 새 주문이 줄 수 있다는 전망도 있어요.",
+      "source": {
+        "name": "아이뉴스24",
+        "url": "https://m.inews24.com/v/2039224"
+      }
+    }
+  ],
+  "avoid": [
+    {
+      "name": "원전·로봇·배터리 소재",
+      "why": "기대가 실적보다 앞서 있어 뒤늦게 따라 사는 건 조심하라는 의견이 많아요"
+    },
+    {
+      "name": "항공",
+      "why": "유가가 조금 내렸지만 중동 문제가 남아 항공유 값이 다시 오를 수 있어요"
+    }
+  ]
+}
