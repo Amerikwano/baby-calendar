@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-29",
  "note": "매주 화요일에 새로 찾아 고친다. sido는 시·도 전체 이름, until이 지나면 앱에서 숨긴다.",
  "items": [
   {
@@ -67,15 +67,6 @@
   },
   {
    "sido": "부산광역시",
-   "name": "크리스마스 빌리지 부산",
-   "desc": "영화의전당에서 열리는 크리스마스 축제예요. 유료 입장이에요.",
-   "from": "2026-11-26",
-   "until": "2026-12-25",
-   "at": "영화의전당",
-   "src": "https://popga.co.kr/content/magazine/506"
-  },
-  {
-   "sido": "부산광역시",
    "name": "해운대 겨울밤 빛축제",
    "desc": "해운대 일대를 빛 조형물로 꾸민 겨울 축제예요.",
    "from": "2026-11-28",
@@ -126,6 +117,32 @@
    "until": "2027-02-10",
    "at": "온천천 시민공원",
    "src": "https://www.specialtimes.co.kr/news/articleView.html?idxno=497049"
+  },
+  {
+   "sido": "서울특별시",
+   "name": "보티첼리 르네상스 특별전",
+   "desc": "예술의전당 한가람미술관에서 열리는 우피치미술관 특별전이에요. 월요일은 쉬어요.",
+   "from": "2027-01-22",
+   "until": "2027-05-30",
+   "at": "예술의전당 한가람미술관",
+   "src": "https://www.sac.or.kr/site/main/show/show_view?SN=82980"
+  },
+  {
+   "sido": "서울특별시",
+   "name": "캡콤 스토어 서울 팝업",
+   "desc": "용산 아이파크몰에서 열리는 게임 캐릭터 팝업이에요.",
+   "from": "2026-12-28",
+   "until": "2027-01-10",
+   "at": "용산 아이파크몰",
+   "src": "https://blog.namanecard.com/capcom-store-seoul-yongsan-popup-dates-ko/"
+  },
+  {
+   "sido": "서울특별시",
+   "name": "짱구는 못말려 전시",
+   "desc": "성수·서울숲 일대에서 열리는 짱구 전시예요.",
+   "from": "2026-10-17",
+   "until": "2027-01-24",
+   "src": "https://gnoejuy.com/entry/2027-january-exhibitions-popups-best-10"
   }
  ]
 }
